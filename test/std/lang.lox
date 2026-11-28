@@ -38,6 +38,8 @@ println("Values of log(10), log10(10) and log2(10) are: ${10.log()}, ${10.log2()
 println("Values of sin(1), cos(1) and tan(1) are: ${1.sin()}, ${1.cos()}, ${1.tan()}")
 println("Computing hypot(3, 4): ${3.hypot(4)}")
 println("Computing factorial(5): ${5.factorial()}")
+println("Computing 1 << 2: ${1.lShift(2)}")
+println("Computing 4 >> 1: ${4.rShift(1)}")
 
 val i = 1024 * 1024 + 125 * 25
 println("Integer value in base 10: ${i.toString()}")

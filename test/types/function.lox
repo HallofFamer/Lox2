@@ -16,9 +16,14 @@ void printSum(Number a, Number b) {
     println(a + b)
 }
 
+dynamic sum3(Number a, dynamic b) { 
+	return a + b
+}
+
 println(sum(3.5, 5))
 println(sum2(1, 2, 3, 4, 5))
 printSum(1.5, 2.6)
+println(sum3(2.3, 4.5))
 
 fun(a, b) { 
     println(a * b) 

@@ -1,4 +1,4 @@
-namespace test.concurrency
+namespace test.types
 using clox.std.io.File
 using clox.std.util.Promise
 

@@ -12,7 +12,7 @@ class UserProfile {
         this.name = name
     }
 
-    defaultSettings() {
+    Array<String> defaultSettings() {
         return ["theme": "light", "language": "en", "isPremium": "false"]
     }
 }

@@ -40,8 +40,8 @@ fun sum(..args){
 println("Creating a variadic function sum(..args): ${sum(1, 2, 3, 4, 5)}")
 println("Function sum is variadic: ${sum.isVariadic()}\n")
 
-val lambda0 = { 5; }
-val lambda1 = {|x| x * 2; }
+val lambda0 = { 5 }
+val lambda1 = {|x| x * 2 }
 val lambda2 = {
     |x, y|
     var z = x.pow(y)
