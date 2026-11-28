@@ -207,7 +207,10 @@ LOX_METHOD(File, getAbsolutePath) {
     ASSERT_ARG_COUNT("File::getAbsolutePath()", 0);
     ObjFile* self = AS_FILE(receiver);
     ObjString* realPath = fileGetAbsolutePath(vm, self);
-    if (realPath == NULL) THROW_EXCEPTION(clox.std.io.FileNotFoundException, "Cannot get file absolute path because it does not exist.");
+
+    if (realPath == NULL) {
+        THROW_EXCEPTION(clox.std.io.FileNotFoundException, "Cannot get file absolute path because it does not exist.");
+    }
     RETURN_OBJ(realPath);
 }
 

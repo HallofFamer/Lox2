@@ -754,6 +754,29 @@ LOX_METHOD(Int, abs) {
     RETURN_INT(abs(self));
 }
 
+LOX_METHOD(Int, bitAnd) {
+    ASSERT_ARG_COUNT("Int::bitAnd(other)", 1);
+    ASSERT_ARG_TYPE("Int::bitAnd(other)", 0, Int);
+    RETURN_INT(AS_INT_INSTANCE(receiver) & AS_INT_INSTANCE(args[0]));
+}
+
+LOX_METHOD(Int, bitNot) {
+    ASSERT_ARG_COUNT("Int::bitNot()", 0);
+    RETURN_INT(~AS_INT_INSTANCE(receiver));
+}
+
+LOX_METHOD(Int, bitOr) {
+    ASSERT_ARG_COUNT("Int::bitOr(other)", 1);
+    ASSERT_ARG_TYPE("Int::bitOr(other)", 0, Int);
+    RETURN_INT(AS_INT_INSTANCE(receiver) | AS_INT_INSTANCE(args[0]));
+}
+
+LOX_METHOD(Int, bitXor) {
+    ASSERT_ARG_COUNT("Int::bitXor(other)", 1);
+    ASSERT_ARG_TYPE("Int::bitXor(other)", 0, Int);
+    RETURN_INT(AS_INT_INSTANCE(receiver) ^ AS_INT_INSTANCE(args[0]));
+}
+
 LOX_METHOD(Int, clone) {
     ASSERT_ARG_COUNT("Int::clone()", 0);
     if (IS_INT(receiver)) RETURN_VAL(receiver);
@@ -2450,6 +2473,10 @@ void registerLangPackage(VM* vm) {
     bindSuperclass(vm, vm->intClass, vm->numberClass);
     DEF_INTERCEPTOR(vm->intClass, Int, INTERCEPTOR_INIT, __init__, 1, NATIVE_TYPE(Int), NATIVE_TYPE(Object));
     DEF_METHOD(vm->intClass, Int, abs, 0, NATIVE_TYPE(Int));
+    DEF_METHOD(vm->intClass, Int, bitAnd, 1, NATIVE_TYPE(Int), NATIVE_TYPE(Int));
+    DEF_METHOD(vm->intClass, Int, bitNot, 0, NATIVE_TYPE(Int));
+    DEF_METHOD(vm->intClass, Int, bitOr, 1, NATIVE_TYPE(Int), NATIVE_TYPE(Int));
+    DEF_METHOD(vm->intClass, Int, bitXor, 1, NATIVE_TYPE(Int), NATIVE_TYPE(Int));
     DEF_METHOD(vm->intClass, Int, clone, 0, NATIVE_TYPE(Int));
     DEF_METHOD(vm->intClass, Int, downTo, 2, NATIVE_TYPE(void), NATIVE_TYPE(Int), NATIVE_TYPE_CALLABLE(NATIVE_TYPE(void), 1, NATIVE_TYPE(Int)));
     DEF_METHOD(vm->intClass, Int, factorial, 0, NATIVE_TYPE(Int));

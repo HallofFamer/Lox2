@@ -162,17 +162,17 @@ static void defineNetTypes(VM* vm) {
     ObjNamespace* netNamespace = defineNativeNamespace(vm, "net", vm->stdNamespace);
     vm->currentNamespace = netNamespace;
 
-    ObjClass* urlClass = defineNativeClass(vm, "URL");
-    ObjClass* domainClass = defineNativeClass(vm, "Domain");
-    ObjClass* ipAddressClass = defineNativeClass(vm, "IPAddress");
-    ObjClass* socketAddressClass = defineNativeClass(vm, "SocketAddress");
-    ObjClass* socketClass = defineNativeClass(vm, "Socket");
-    ObjClass* socketClientClass = defineNativeClass(vm, "SocketClient");
-    ObjClass* socketServerClass = defineNativeClass(vm, "SocketServer");
+    defineNativeClass(vm, "URL");
+    defineNativeClass(vm, "Domain");
+    defineNativeClass(vm, "IPAddress");
+    defineNativeClass(vm, "SocketAddress");
+    defineNativeClass(vm, "Socket");
+    defineNativeClass(vm, "SocketClient");
+    defineNativeClass(vm, "SocketServer");
 
-    ObjClass* httpRequestClass = defineNativeClass(vm, "HTTPRequest");
-    ObjClass* httpResponseClass = defineNativeClass(vm, "HTTPResponse");
-    ObjClass* httpClientClass = defineNativeClass(vm, "HTTPClient");
+    defineNativeClass(vm, "HTTPRequest");
+    defineNativeClass(vm, "HTTPResponse");
+    defineNativeClass(vm, "HTTPClient");
     vm->currentNamespace = vm->rootNamespace;
 }
 

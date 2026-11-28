@@ -684,7 +684,10 @@ LOX_METHOD(SocketServer, listen) {
     ASSERT_ARG_COUNT("SocketServer::listen()", 0);
     ObjInstance* self = AS_INSTANCE(receiver);
     int descriptor = AS_INT(getObjField(vm, self, "descriptor"));
-    if (listen(descriptor, 1) < 0) THROW_EXCEPTION(clox.std.net.SocketException, "Failed to listen for incoming connections.");
+
+    if (listen(descriptor, 1) < 0) {
+        THROW_EXCEPTION(clox.std.net.SocketException, "Failed to listen for incoming connections.");
+    }
     RETURN_NIL;
 }
 

@@ -689,6 +689,7 @@ LOX_METHOD(Array, getAt) {
     ASSERT_ARG_COUNT("Array::getAt(index)", 1);
     ASSERT_ARG_TYPE("Array::getAt(index)", 0, Int);
     ObjArray* self = AS_ARRAY(receiver);
+    
     int index = AS_INT(args[0]);
     ASSERT_INDEX_WITHIN_BOUNDS("Array::getAt(index)", index, 0, self->elements.count - 1, 0);
     RETURN_VAL(self->elements.values[index]);

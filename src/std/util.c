@@ -401,11 +401,12 @@ LOX_METHOD(Duration, __add__) {
     ASSERT_ARG_COUNT("Duration::+(duration)", 1);
     ASSERT_ARG_INSTANCE_OF("Duration::+(duration)", 0, clox.std.util.Duration);
     ObjInstance* self = AS_INSTANCE(receiver);
+    
     int duration[4];
-
     durationFromSeconds(duration, durationTotalSeconds(vm, self) + durationTotalSeconds(vm, AS_INSTANCE(args[0])));
     ObjInstance* object = newInstance(vm, self->obj.klass);
     push(vm, OBJ_VAL(object));
+    
     durationObjInit(vm, duration, object);
     pop(vm);
     RETURN_OBJ(object);
