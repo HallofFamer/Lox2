@@ -583,8 +583,7 @@ static Ast* dynamicType(Parser* parser) {
 
 static Ast* innerType(Parser* parser, bool allowVoid) {
     Ast* innerType = NULL;
-    if ((check(parser, TOKEN_KIND_IDENTIFIER) || check(parser, TOKEN_KIND_VOID) || check(parser, TOKEN_KIND_DYNAMIC)) 
-        && checkNext(parser, TOKEN_KIND_FUN)) {
+    if (checkAnnotatedReturnType(parser) && checkNext(parser, TOKEN_KIND_FUN)) {
         innerType = callableType(parser);
         innerType->attribute.isFunction = true;
     }
@@ -616,7 +615,7 @@ static Ast* type_(Parser* parser, bool allowEmpty, bool checkParam) {
     else if (check(parser, TOKEN_KIND_IDENTIFIER) && checkNext(parser, TOKEN_KIND_CLASS)) {
         return metaclassType(parser);
     }
-    else if (checkEither(parser, TOKEN_KIND_IDENTIFIER, TOKEN_KIND_VOID) && checkNext(parser, TOKEN_KIND_FUN)) {
+    else if (checkAnnotatedReturnType(parser) && checkNext(parser, TOKEN_KIND_FUN)) {
         return callableType(parser);
     }
     else if ((checkParam && checkBoth(parser, TOKEN_KIND_IDENTIFIER)) || (!checkParam && check(parser, TOKEN_KIND_IDENTIFIER))) {
@@ -678,7 +677,7 @@ static Ast* dot(Parser* parser, Token token, Ast* left, bool canAssign) {
                 advance(parser);
                 continue;
             }
-            else if (previousTokenKind(parser) != TOKEN_KIND_IDENTIFIER && previousTokenKind(parser) != TOKEN_KIND_VOID) {
+            else if (previousTokenKind(parser) != TOKEN_KIND_IDENTIFIER && previousTokenKind(parser) != TOKEN_KIND_VOID && previousTokenKind(parser) != TOKEN_KIND_DYNAMIC) {
                 resetIndex(parser, index, current, false);
                 break;
             }
@@ -895,7 +894,7 @@ static Ast* lessThan(Parser* parser, Token token, Ast* left, bool canAssign) {
             while (parser->tokens->elements[currentIndex].kind == TOKEN_KIND_NEW_LINE) currentIndex++;
             continue;
         }
-        else if (previousToken.kind != TOKEN_KIND_IDENTIFIER && previousToken.kind != TOKEN_KIND_VOID) {
+        else if (previousToken.kind != TOKEN_KIND_IDENTIFIER && previousToken.kind != TOKEN_KIND_VOID && previousToken.kind != TOKEN_KIND_DYNAMIC) {
             /* not a generic/callable sequence */
             break;
         }
@@ -935,7 +934,7 @@ static Ast* lessThan(Parser* parser, Token token, Ast* left, bool canAssign) {
             currentIndex = tempIndex;
             continue;
         }
-        else if ((previousToken.kind == TOKEN_KIND_IDENTIFIER || previousToken.kind == TOKEN_KIND_VOID) && (currentToken.kind == TOKEN_KIND_FUN)) {
+        else if ((previousToken.kind == TOKEN_KIND_IDENTIFIER || previousToken.kind == TOKEN_KIND_VOID || previousToken.kind == TOKEN_KIND_DYNAMIC) && (currentToken.kind == TOKEN_KIND_FUN)) {
             free(left);
             resetIndex(parser, parserIndex - 2, parserPrevious2, true);
             return genericType(parser);
@@ -1067,7 +1066,7 @@ static Ast* fields(Parser* parser, Token* name) {
         if (checkBoth(parser, TOKEN_KIND_IDENTIFIER) && !checkNextN(parser, 2, TOKEN_KIND_LEFT_PAREN)) {
             fieldType = behaviorType(parser);
         }
-        else if (checkEither(parser, TOKEN_KIND_IDENTIFIER, TOKEN_KIND_VOID) && checkNext(parser, TOKEN_KIND_FUN)) {
+        else if (checkAnnotatedReturnType(parser) && checkNext(parser, TOKEN_KIND_FUN)) {
             fieldType = callableType(parser);
         }
         else if (check(parser, TOKEN_KIND_IDENTIFIER) && checkNext(parser, TOKEN_KIND_CLASS)) {
@@ -1117,7 +1116,7 @@ static Ast* methods(Parser* parser, Token* name) {
         {
             returnType = behaviorType(parser);
         }
-        else if (checkEither(parser, TOKEN_KIND_IDENTIFIER, TOKEN_KIND_VOID) && checkNext(parser, TOKEN_KIND_FUN)) {
+        else if (checkAnnotatedReturnType(parser) && checkNext(parser, TOKEN_KIND_FUN)) {
             returnType = callableType(parser);
         }
         else if (check(parser, TOKEN_KIND_IDENTIFIER) && checkNext(parser, TOKEN_KIND_CLASS)) {
@@ -1221,7 +1220,7 @@ static Ast* super_(Parser* parser, Token token, bool canAssign) {
                 advance(parser);
                 continue;
             }
-            else if (previousTokenKind(parser) != TOKEN_KIND_IDENTIFIER && previousTokenKind(parser) != TOKEN_KIND_VOID) {
+            else if (previousTokenKind(parser) != TOKEN_KIND_IDENTIFIER && previousTokenKind(parser) != TOKEN_KIND_VOID && previousTokenKind(parser) != TOKEN_KIND_DYNAMIC) {
                 resetIndex(parser, index, current, false);
                 break;
             }
@@ -1778,7 +1777,7 @@ static bool matchFunDeclarationWithReturnType(Parser* parser, bool* hasReturnTyp
         *hasReturnType = true;
         return true;
     }
-    else if (checkEither(parser, TOKEN_KIND_IDENTIFIER, TOKEN_KIND_VOID) && checkNext(parser, TOKEN_KIND_FUN)) {
+    else if (checkAnnotatedReturnType(parser) && checkNext(parser, TOKEN_KIND_FUN)) {
 		// If the declaration starts with a valid return type annotation (which can be either a void keyword or any valid type annotation) followed by the 'fun' keyword and an identifier, it's a valid function declaration with a return type annotation. 
         return checkCallableReturnType(parser, hasReturnType);
     }
