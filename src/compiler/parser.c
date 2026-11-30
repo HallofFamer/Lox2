@@ -8,6 +8,7 @@
 typedef enum {
     PREC_NONE,
     PREC_ASSIGNMENT,
+    PREC_AS,
     PREC_OR,
     PREC_AND,
     PREC_EQUALITY,
@@ -1328,7 +1329,7 @@ ParseRule parseRules[] = {
     [TOKEN_KIND_NUMBER]           = {literal,       NULL,        PREC_NONE,        true},
     [TOKEN_KIND_INT]              = {literal,       NULL,        PREC_NONE,        true},
     [TOKEN_KIND_AND]              = {NULL,          and_,        PREC_AND,         false},
-    [TOKEN_KIND_AS]               = {NULL,          NULL,        PREC_NONE,        false},
+    [TOKEN_KIND_AS]               = {NULL,          NULL,        PREC_AS,          false},
     [TOKEN_KIND_ASYNC]            = {async,         NULL,        PREC_NONE,        true},
     [TOKEN_KIND_AWAIT]            = {await,         NULL,        PREC_NONE,        true},
     [TOKEN_KIND_BREAK]            = {NULL,          NULL,        PREC_NONE,        false},
