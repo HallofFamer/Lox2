@@ -417,6 +417,14 @@ static Ast* and_(Parser* parser, Token token, Ast* left, bool canAssign) {
     return newAst(AST_EXPR_AND, token, 2, left, right);
 }
 
+static Ast* as_(Parser* parser, Token token, Ast* left, bool canAssign) {
+    Ast* right = type_(parser, false, false);
+    // To be implemented: Add support for type casting in the AST. 
+    // For now, we will return NULL to indicate that this feature is not yet implemented.
+    // return newAst(AST_EXPR_AS, token, 2, left, right);
+    return NULL;
+}
+
 static Ast* binary(Parser* parser, Token token, Ast* left, bool canAssign) {
     ParseRule* rule = getRule(previousTokenKind(parser));
     Ast* right = parsePrecedence(parser, (Precedence)(rule->precedence + 1));
@@ -1329,7 +1337,7 @@ ParseRule parseRules[] = {
     [TOKEN_KIND_NUMBER]           = {literal,       NULL,        PREC_NONE,        true},
     [TOKEN_KIND_INT]              = {literal,       NULL,        PREC_NONE,        true},
     [TOKEN_KIND_AND]              = {NULL,          and_,        PREC_AND,         false},
-    [TOKEN_KIND_AS]               = {NULL,          NULL,        PREC_AS,          false},
+    [TOKEN_KIND_AS]               = {NULL,          as_,         PREC_AS,          false},
     [TOKEN_KIND_ASYNC]            = {async,         NULL,        PREC_NONE,        true},
     [TOKEN_KIND_AWAIT]            = {await,         NULL,        PREC_NONE,        true},
     [TOKEN_KIND_BREAK]            = {NULL,          NULL,        PREC_NONE,        false},
