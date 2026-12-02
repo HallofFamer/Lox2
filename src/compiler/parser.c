@@ -498,6 +498,21 @@ static bool matchGenericType(Parser* parser) {
     return resetIndex(parser, index, current, true);
 }
 
+static bool matchUnionType(Parser* parser) {
+    int index = parser->index;
+    Token current = parser->current;
+    
+    // First, we need to match a type. If it doesn't match, then this isn't a union type annotation and we should backtrack and try to parse it as an expression instead.
+    if (!matchType(parser)) return resetIndex(parser, index, current, false);
+    
+    // Then, we need to match a vertical bar symbol. If it doesn't match, then this isn't a union type annotation and we should backtrack and try to parse it as an expression instead.
+    if (!match(parser, TOKEN_KIND_PIPE)) return resetIndex(parser, index, current, false);
+    // Finally, we need to match another type. If it doesn't match, then this isn't a union type annotation and we should backtrack and try to parse it as an expression instead. If it does match, then this is a valid union type annotation and we can return true.
+    
+    if (!matchType(parser)) return resetIndex(parser, index, current, false);
+    return resetIndex(parser, index, current, true);
+}
+
 static bool matchVoidType(Parser* parser) {
     return match(parser, TOKEN_KIND_VOID);
 }

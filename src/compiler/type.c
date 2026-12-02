@@ -298,6 +298,11 @@ static void reduceUnionMemberTypes(TypeInfoArray* memberTypes) {
 }
 
 UnionTypeInfo* newUnionTypeInfoWithMembers(int id, ObjString* shortName, ObjString* fullName, int numTypes, ...) {
+    if (numTypes > UINT4_MAX) {
+        fprintf(stderr, "Can't have more than %d member types in a union type.\n", UINT4_MAX);
+        exit(1);
+    }
+
     UnionTypeInfo* unionType = (UnionTypeInfo*)newTypeInfo(id, sizeof(UnionTypeInfo), TYPE_CATEGORY_UNION, shortName, fullName);
     if (unionType != NULL) {
         unionType->memberTypes = (TypeInfoArray*)malloc(sizeof(TypeInfoArray));
