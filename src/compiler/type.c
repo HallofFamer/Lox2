@@ -194,6 +194,11 @@ GenericTypeInfo* newGenericTypeInfo(int id, ObjString* shortName, ObjString* ful
 }
 
 GenericTypeInfo* newGenericTypeInfoWithParameters(int id, ObjString* shortName, ObjString* fullName, TypeInfo* rawType, int numParameters, ...) {
+    if (numParameters > UINT4_MAX) {
+        fprintf(stderr, "Can't have more than %d type parameters in a generic type.\n", UINT4_MAX);
+        exit(1);
+    }
+
     GenericTypeInfo* genericType = (GenericTypeInfo*)newTypeInfo(id, sizeof(GenericTypeInfo), TYPE_CATEGORY_GENERIC, shortName, fullName);
     if (genericType != NULL) {
         genericType->rawType = rawType;

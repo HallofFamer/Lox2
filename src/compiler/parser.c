@@ -591,6 +591,15 @@ static Ast* genericType(Parser* parser) {
     return type;
 }
 
+static Ast* unionType(Parser* parser) {
+    Ast* type = emptyAst(AST_EXPR_TYPE, previousToken(parser));
+    do {
+        Ast* memberType = innerType(parser, false);
+        astAppendChild(type, memberType);
+    } while (match(parser, TOKEN_KIND_PIPE));
+    return type;
+}
+
 static Ast* voidType(Parser* parser) {
     consume(parser, TOKEN_KIND_VOID, "Expect void type.");
     Ast* type = emptyAst(AST_EXPR_TYPE, previousToken(parser));
