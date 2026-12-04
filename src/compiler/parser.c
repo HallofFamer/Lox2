@@ -591,15 +591,6 @@ static Ast* genericType(Parser* parser) {
     return type;
 }
 
-static Ast* unionType(Parser* parser) {
-    Ast* type = emptyAst(AST_EXPR_TYPE, previousToken(parser));
-    do {
-        Ast* memberType = innerType(parser, false);
-        astAppendChild(type, memberType);
-    } while (match(parser, TOKEN_KIND_PIPE));
-    return type;
-}
-
 static Ast* voidType(Parser* parser) {
     consume(parser, TOKEN_KIND_VOID, "Expect void type.");
     Ast* type = emptyAst(AST_EXPR_TYPE, previousToken(parser));
@@ -614,7 +605,7 @@ static Ast* dynamicType(Parser* parser) {
     return type;
 }
 
-static Ast* innerType(Parser* parser, bool allowVoid) {
+static Ast* innerMemberType(Parser* parser, bool allowVoid) {
     Ast* innerType = NULL;
     if (checkAnnotatedReturnType(parser) && checkNext(parser, TOKEN_KIND_FUN)) {
         innerType = callableType(parser);
@@ -639,6 +630,26 @@ static Ast* innerType(Parser* parser, bool allowVoid) {
     }
     else innerType = behaviorType(parser);
     return innerType;
+}
+
+static Ast* unionType(Parser* parser, bool allowVoid, Ast* firstMember) {
+    Ast* type = emptyAst(AST_EXPR_TYPE, firstMember->token);
+    astAppendChild(type, firstMember);
+
+    do {
+        Ast* memberType = innerMemberType(parser, allowVoid);
+        astAppendChild(type, memberType);
+    } while (match(parser, TOKEN_KIND_PIPE));
+
+    return type;
+}
+
+static Ast* innerType(Parser* parser, bool allowVoid) {
+    Ast* type = innerMemberType(parser, allowVoid);
+    if (match(parser, TOKEN_KIND_PIPE)) {
+        return unionType(parser, allowVoid, type);
+    }
+    return type;
 }
 
 static Ast* type_(Parser* parser, bool allowEmpty, bool checkParam) {
