@@ -653,20 +653,21 @@ static Ast* innerType(Parser* parser, bool allowVoid) {
 }
 
 static Ast* type_(Parser* parser, bool allowEmpty, bool checkParam) {
+    Ast* type = NULL;
     if (check(parser, TOKEN_KIND_IDENTIFIER) && checkNext(parser, TOKEN_KIND_LESS)) {
-        return genericType(parser);
+        type = genericType(parser);
     }
     else if (check(parser, TOKEN_KIND_IDENTIFIER) && checkNext(parser, TOKEN_KIND_CLASS)) {
-        return metaclassType(parser);
+        type = metaclassType(parser);
     }
     else if (checkAnnotatedReturnType(parser) && checkNext(parser, TOKEN_KIND_FUN)) {
-        return callableType(parser);
+        type = callableType(parser);
     }
-    else if ((checkParam && checkBoth(parser, TOKEN_KIND_IDENTIFIER)) || (!checkParam && check(parser, TOKEN_KIND_IDENTIFIER))) {
-        return behaviorType(parser);
+    else if ((checkParam && (checkBoth(parser, TOKEN_KIND_IDENTIFIER) || (check(parser, TOKEN_KIND_IDENTIFIER) && checkNext(parser, TOKEN_KIND_PIPE)))) || (!checkParam && check(parser, TOKEN_KIND_IDENTIFIER))) {
+        type = behaviorType(parser);
     }
     else if (check(parser, TOKEN_KIND_DYNAMIC)) {
-        return dynamicType(parser);
+        type = dynamicType(parser);
     }
     else if (allowEmpty) {
         return emptyAst(AST_EXPR_TYPE, emptyToken());
@@ -675,6 +676,11 @@ static Ast* type_(Parser* parser, bool allowEmpty, bool checkParam) {
         parseErrorAtCurrent(parser, "Invalid type specified.");
         return NULL;
     }
+
+    if (match(parser, TOKEN_KIND_PIPE)) {
+        return unionType(parser, false, type);
+    }
+    return type;
 }
 
 static Ast* call(Parser* parser, Token token, Ast* left, bool canAssign) { 

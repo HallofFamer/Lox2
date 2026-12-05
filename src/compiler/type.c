@@ -65,6 +65,11 @@ BehaviorTypeInfo* newBehaviorTypeInfoWithTraits(int id, TypeCategory category, O
 }
 
 BehaviorTypeInfo* newBehaviorTypeInfoWithFormalParameters(int id, TypeCategory category, ObjString* shortName, ObjString* fullName, TypeInfo* superclassType, int numParameters, ...) {
+    if (numParameters > UINT4_MAX) {
+        fprintf(stderr, "Can't have more than %d parameters in a behavior type.\n", UINT4_MAX);
+        exit(1);
+    }
+
     BehaviorTypeInfo* behaviorType = (BehaviorTypeInfo*)newTypeInfo(id, sizeof(BehaviorTypeInfo), category, shortName, fullName);
     if (behaviorType != NULL) {
         behaviorType->superclassType = superclassType;
