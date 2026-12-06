@@ -522,7 +522,7 @@ static bool matchDynamicType(Parser* parser) {
 }
 
 static bool matchType(Parser* parser) {
-    return matchBehaviorType(parser) || matchVoidType(parser) || matchMetaclassType(parser) || matchCallableType(parser) || matchGenericType(parser) || matchDynamicType(parser);
+    return matchBehaviorType(parser) || matchVoidType(parser) || matchMetaclassType(parser) || matchCallableType(parser) || matchGenericType(parser) || matchUnionType(parser) || matchDynamicType(parser);
 }
 
 static Ast* behaviorType(Parser* parser) {
@@ -997,6 +997,11 @@ static Ast* lessThan(Parser* parser, Token token, Ast* left, bool canAssign) {
     }
 
     return binary(parser, token, left, canAssign);
+}
+
+static Ast* pipe(Parser* parser, Token token, Ast* left, bool canAssign) {
+    if (left->token.kind != TOKEN_KIND_TYPE) return binary(parser, token, left, canAssign);
+    return unionType(parser, false, left);
 }
 
 static Ast* variable(Parser* parser, Token token, bool canAssign) {

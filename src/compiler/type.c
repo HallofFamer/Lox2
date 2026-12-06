@@ -242,6 +242,11 @@ AliasTypeInfo* newAliasTypeInfo(int id, ObjString* shortName, ObjString* fullNam
 }
 
 AliasTypeInfo* newAliasTypeInfoWithParameters(int id, ObjString* shortName, ObjString* fullName, TypeInfo* targetType, int numParameters, ...) {
+    if (numParameters > UINT4_MAX) {
+        fprintf(stderr, "Can't have more than %d type parameters in a alias type.\n", UINT4_MAX);
+        exit(1);
+    }
+
     AliasTypeInfo* aliasType = (AliasTypeInfo*)newTypeInfo(id, sizeof(AliasTypeInfo), TYPE_CATEGORY_ALIAS, shortName, fullName);
     if (aliasType != NULL) {
         aliasType->targetType = targetType;
