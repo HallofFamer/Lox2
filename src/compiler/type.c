@@ -66,7 +66,7 @@ BehaviorTypeInfo* newBehaviorTypeInfoWithTraits(int id, TypeCategory category, O
 
 BehaviorTypeInfo* newBehaviorTypeInfoWithFormalParameters(int id, TypeCategory category, ObjString* shortName, ObjString* fullName, TypeInfo* superclassType, int numParameters, ...) {
     if (numParameters > UINT4_MAX) {
-        fprintf(stderr, "Can't have more than %d parameters in a behavior type.\n", UINT4_MAX);
+        fprintf(stderr, "Can't have more than %d type parameters in a behavior type.\n", UINT4_MAX);
         exit(1);
     }
 
@@ -128,7 +128,7 @@ CallableTypeInfo* newCallableTypeInfo(int id, TypeCategory category, ObjString* 
 
 CallableTypeInfo* newCallableTypeInfoWithFormalParameters(int id, TypeCategory category, ObjString* name, TypeInfo* returnType, int numParameters, ...) {
     if (numParameters > UINT4_MAX) {
-        fprintf(stderr, "Can't have more than %d parameters in a callable type.\n", UINT4_MAX);
+        fprintf(stderr, "Can't have more than %d typeparameters in a callable type.\n", UINT4_MAX);
         exit(1);
     }
     

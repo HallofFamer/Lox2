@@ -1000,7 +1000,8 @@ static Ast* lessThan(Parser* parser, Token token, Ast* left, bool canAssign) {
 }
 
 static Ast* pipe(Parser* parser, Token token, Ast* left, bool canAssign) {
-    if (left->token.kind != TOKEN_KIND_TYPE) return binary(parser, token, left, canAssign);
+    if (left->kind != AST_EXPR_VARIABLE && left->kind != AST_EXPR_TYPE) return binary(parser, token, left, canAssign);
+    if (left->kind == AST_EXPR_VARIABLE) left->kind = AST_EXPR_TYPE;
     return unionType(parser, false, left);
 }
 
@@ -1361,7 +1362,7 @@ ParseRule parseRules[] = {
     [TOKEN_KIND_COMMA]            = {NULL,          NULL,        PREC_NONE,        false},
     [TOKEN_KIND_MINUS]            = {unary,         binary,      PREC_TERM,        true},
     [TOKEN_KIND_MODULO]           = {NULL,          binary,      PREC_FACTOR,      false},
-    [TOKEN_KIND_PIPE]             = {NULL,          NULL,        PREC_NONE,        false},
+    [TOKEN_KIND_PIPE]             = {NULL,          pipe,        PREC_AS,          false},
     [TOKEN_KIND_PLUS]             = {NULL,          binary,      PREC_TERM,        false},
     [TOKEN_KIND_QUESTION]         = {NULL,          question,    PREC_CALL,        false},
     [TOKEN_KIND_SEMICOLON]        = {NULL,          NULL,        PREC_NONE,        true},
