@@ -168,6 +168,7 @@ TypeInfo* getInnerBaseType(TypeInfo* type);
 bool hasGenericParameters(TypeInfo* type);
 TypeInfoArray* getTypeParameters(TypeInfo* type);
 TypeInfo* instantiateTypeParameter(int id, TypeInfo* type, TypeInfoArray* formalParams, TypeInfoArray* actualParams);
+void reduceUnionMemberTypes(TypeInfoArray* memberTypes);
 
 TypeTable* newTypeTable(int id);
 void freeTypeTable(TypeTable* typeTable, bool freeTypes);

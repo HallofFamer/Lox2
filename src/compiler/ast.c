@@ -313,6 +313,13 @@ static void astOutputExprArray(Ast* ast, int indentLevel) {
     if (astHasChild(ast)) astOutputChild(ast, indentLevel + 1, 0);
 }
 
+static void astOutputExprAs(Ast* ast, int indentLevel) {
+    astOutputIndent(indentLevel);
+    printf("as\n");
+    astOutputChild(ast, indentLevel + 1, 0);
+    astOutputChild(ast, indentLevel + 1, 1);
+}
+
 static void astOutputExprAssign(Ast* ast, int indentLevel) {
     astOutputIndent(indentLevel);
     char* name = tokenToCString(ast->token);
@@ -884,6 +891,9 @@ void astOutput(Ast* ast, int indentLevel) {
                     break;
                 case AST_EXPR_ARRAY:
                     astOutputExprArray(ast, indentLevel);
+                    break;
+                case AST_EXPR_AS:
+                    astOutputExprAs(ast, indentLevel);
                     break;
                 case AST_EXPR_ASSIGN:
                     astOutputExprAssign(ast, indentLevel);

@@ -419,10 +419,7 @@ static Ast* and_(Parser* parser, Token token, Ast* left, bool canAssign) {
 
 static Ast* as_(Parser* parser, Token token, Ast* left, bool canAssign) {
     Ast* right = type_(parser, false, false);
-    // To be implemented: Add support for type casting in the AST. 
-    // For now, we will return NULL to indicate that this feature is not yet implemented.
-    // return newAst(AST_EXPR_AS, token, 2, left, right);
-    return NULL;
+    return newAst(AST_EXPR_AS, token, 2, left, right);
 }
 
 static Ast* binary(Parser* parser, Token token, Ast* left, bool canAssign) {

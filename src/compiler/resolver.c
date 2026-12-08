@@ -1085,6 +1085,11 @@ static void resolveArray(Resolver* resolver, Ast* ast) {
     }
 }
 
+static void resolveAs(Resolver* resolver, Ast* ast) {
+    resolveChild(resolver, ast, 0);
+    resolveChild(resolver, ast, 1);
+}
+
 static void resolveAssign(Resolver* resolver, Ast* ast) {
     SymbolItem* item = getVariable(resolver, ast);
     if (item == NULL) return;
@@ -1349,6 +1354,9 @@ static void resolveExpression(Resolver* resolver, Ast* ast) {
             break;
         case AST_EXPR_ARRAY:
             resolveArray(resolver, ast);
+            break;
+        case AST_EXPR_AS:
+            resolveAs(resolver, ast);
             break;
         case AST_EXPR_ASSIGN:
             resolveAssign(resolver, ast);

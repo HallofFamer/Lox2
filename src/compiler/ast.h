@@ -22,6 +22,7 @@ typedef enum {
     AST_KIND_NONE,
     AST_EXPR_AND,
     AST_EXPR_ARRAY,
+    AST_EXPR_AS,
     AST_EXPR_ASSIGN,
     AST_EXPR_AWAIT,
     AST_EXPR_BINARY,

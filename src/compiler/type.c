@@ -282,41 +282,6 @@ static int compareTypeInfo(const void* a, const void* b) {
     return (typeA->id > typeB->id) - (typeA->id < typeB->id);
 }
 
-static void reduceUnionMemberTypes(TypeInfoArray* memberTypes) {
-    if (memberTypes == NULL || memberTypes->count < 2) return;
-    bool* redundant = (bool*)calloc(memberTypes->count, sizeof(bool));
-    if (redundant == NULL) exit(1);
-
-    for (int i = 0; i < memberTypes->count; i++) {
-        if (redundant[i]) continue;
-
-        for (int j = i + 1; j < memberTypes->count; j++) {
-            if (redundant[j]) continue;
-            TypeInfo* memberA = memberTypes->elements[i];
-            TypeInfo* memberB = memberTypes->elements[j];
-
-            if (isSubtypeOfType(memberA, memberB)) {
-                redundant[i] = true;
-                break;
-            }
-
-            if (isSubtypeOfType(memberB, memberA)) {
-                redundant[j] = true;
-            }
-        }
-    }
-
-    int writeIndex = 0;
-    for (int readIndex = 0; readIndex < memberTypes->count; readIndex++) {
-        if (!redundant[readIndex]) {
-            memberTypes->elements[writeIndex++] = memberTypes->elements[readIndex];
-        }
-    }
-    memberTypes->count = writeIndex;
-
-    free(redundant);
-}
-
 UnionTypeInfo* newUnionTypeInfoWithMembers(int id, ObjString* shortName, ObjString* fullName, int numTypes, ...) {
     if (numTypes > UINT4_MAX) {
         fprintf(stderr, "Can't have more than %d member types in a union type.\n", UINT4_MAX);
@@ -805,6 +770,42 @@ TypeInfo* instantiateTypeParameter(int id, TypeInfo* type, TypeInfoArray* formal
 		return instantiateTypeParameter(id + 1, targetType, formalParams, actualParams);
     }
 	return type;
+}
+
+void reduceUnionMemberTypes(UnionTypeInfo* type) {
+    TypeInfoArray* memberTypes = type->memberTypes;
+    if (memberTypes == NULL || memberTypes->count < 2) return;
+    bool* redundant = (bool*)calloc(memberTypes->count, sizeof(bool));
+    if (redundant == NULL) exit(1);
+
+    for (int i = 0; i < memberTypes->count; i++) {
+        if (redundant[i]) continue;
+
+        for (int j = i + 1; j < memberTypes->count; j++) {
+            if (redundant[j]) continue;
+            TypeInfo* memberA = memberTypes->elements[i];
+            TypeInfo* memberB = memberTypes->elements[j];
+
+            if (isSubtypeOfType(memberA, memberB)) {
+                redundant[i] = true;
+                break;
+            }
+
+            if (isSubtypeOfType(memberB, memberA)) {
+                redundant[j] = true;
+            }
+        }
+    }
+
+    int writeIndex = 0;
+    for (int readIndex = 0; readIndex < memberTypes->count; readIndex++) {
+        if (!redundant[readIndex]) {
+            memberTypes->elements[writeIndex++] = memberTypes->elements[readIndex];
+        }
+    }
+    memberTypes->count = writeIndex;
+
+    free(redundant);
 }
 
 TypeTable* newTypeTable(int id) {
