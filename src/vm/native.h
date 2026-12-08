@@ -57,7 +57,7 @@ ObjNamespace* defineNativeNamespace(VM* vm, const char* name, ObjNamespace* encl
 ObjClass* defineNativeException(VM* vm, const char* name, ObjClass* superClass);
 TypeInfo* defineCallableTypeInfoWithName(VM* vm, TypeCategory category, ObjString* name, TypeInfo* returnType, int numParams, ...);
 TypeInfo* defineGenericTypeInfoWithName(VM* vm, ObjString* name, TypeInfo* rawType, int numParams, ...);
-TypeInfo* defineUnionTypeInfoWithName(VM * vm, ObjString * name, int numTypes, ...);
+TypeInfo* defineUnionTypeInfoWithName(VM * vm, ObjString* name, int numTypes, ...);
 
 TypeInfo* declareNativeTypeParameter(VM* vm, const char* shortName);
 ObjClass* getNativeClass(VM* vm, const char* fullName);

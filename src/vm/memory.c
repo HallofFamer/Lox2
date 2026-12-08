@@ -151,7 +151,7 @@ static bool rememberedSetPutObject(VM* vm, GCRemSet* remSet, Obj* object) {
     return isNewObject;
 }
 
-void addToRememberedSet(VM* vm, Obj* object, GCGenerationType generation) {
+void addToRemSet(VM* vm, Obj* object, GCGenerationType generation) {
     rememberedSetPutObject(vm, &vm->gc->generations[generation]->remSet, object);
 }
 

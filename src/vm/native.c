@@ -495,6 +495,11 @@ TypeInfo* defineGenericTypeInfoWithName(VM* vm, ObjString* name, TypeInfo* rawTy
 }
 
 TypeInfo* defineUnionTypeInfoWithName(VM* vm, ObjString* name, int numTypes, ...) {
+    if (numTypes > UINT4_MAX) {
+        runtimeError(vm, "Cannot define union type '%s' with more than %d member types.", name->chars, UINT4_MAX);
+        exit(70);
+    }
+
     va_list args;
     va_start(args, numTypes);
     UnionTypeInfo* existingUnionType = findUnionTypeInfoWithName(vm, numTypes, &args);
