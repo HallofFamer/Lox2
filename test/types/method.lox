@@ -6,6 +6,10 @@ class Calculator {
         return a + b
     }
 
+	dynamic SumAny(dynamic a, dynamic b) {
+		return a + b
+	}
+
     class Number sumNumber(Number a, Number b) { 
         return a + b
     }

@@ -19,11 +19,12 @@ println("Even numbers: ${evenNumbers}")
 String fun(String) createURL(String baseURL) { 
     return { |path| "https://${baseURL}/${path}" }
 }
-println("URL is: ${createURL("https://example.com")("path")}")
 
 val toUppercase = String fun(String original) { 
     return original.toUppercase()
 }
+
+println("URL is: ${createURL("https://example.com")("path")}")
 println("abc to uppercase is: ${toUppercase("abc")}")
 
 class Calculator { 

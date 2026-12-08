@@ -1,0 +1,14 @@
+namespace test.types
+
+Number | String sum(Number | String a, Number | String b) { 
+    return a + b 
+}
+
+void printSum(Number | String a, Number | String b) { 
+    println(a + b)
+}
+
+println(sum(3.5, 5))
+println(sum("Hello", "World"))
+printSum(1.5, 2.6)
+printSum("Hello", "World")

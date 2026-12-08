@@ -26,10 +26,10 @@ println(isEmpty(stringList))
 stringList.add(1)
 
 type GenericPredicate<T> = Bool fun(T)
-println(GenericPredicate)
 
 Bool callGenericPredicate<T>(GenericPredicate<T> p, T arg) {
     return p(arg)
 }
 
+println(GenericPredicate)
 println(callGenericPredicate<String>({|arg| arg.length > 3}, "Test"))
