@@ -519,7 +519,11 @@ static void astOutputExprType(Ast* ast, int indentLevel) {
             printf("type %s<>\n", typeName);
             astOutputChild(ast, indentLevel + 1, 0);
         }
-        else printf("type %s%s\n", ast->token.length > 0 ? typeName : "dynamic", ast->attribute.isClass ? " class" : "");
+        else {
+            char* dynamic = ast->attribute.isDynamic ? "dynamic " : "";
+            char* _class = ast->attribute.isClass ? " class" : "";
+            printf("type %s%s\n", dynamic, _class);
+        }
         free(typeName);
     }
 }

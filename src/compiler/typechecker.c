@@ -504,7 +504,7 @@ static void checkImplementingTraits(TypeChecker* typeChecker, Ast* traitList) {
     if (superclassType == NULL) return;
 
     for (int i = 0; i < traitList->children->count; i++) {
-        Ast* trait = astGetChild(traitList, 0);
+        Ast* trait = astGetChild(traitList, i);
         ObjString* name = createStringFromToken(typeChecker->vm, trait->token);
         TypeInfo* supertype = (trait->type != NULL) ? trait->type : getClassType(typeChecker, name, traitList->symtab);
         if (supertype == NULL) continue;

@@ -452,13 +452,15 @@ static bool matchMetaclassType(Parser* parser) {
     return false;
 }
 
+static bool matchNonCallableType(Parser* parser);
+
 static bool matchCallableType(Parser* parser) {
     int index = parser->index;
     Token current = parser->current;
 
-    // First we need to match a return type declaration, it can be a void keyword or any valid type annotation.
+    // First we need to match a return type declaration, it can be a void keyword or any non-callable type annotation.
     // If it doesn't match, then this isn't a callable type annotation and we should backtrack and try to parse it as an expression instead.
-    if (!matchType(parser)) {
+    if (!matchNonCallableType(parser)) {
         return resetIndex(parser, index, current, false);
     }
 
@@ -498,21 +500,6 @@ static bool matchGenericType(Parser* parser) {
     return resetIndex(parser, index, current, true);
 }
 
-static bool matchUnionType(Parser* parser) {
-    int index = parser->index;
-    Token current = parser->current;
-    
-    // First, we need to match a type. If it doesn't match, then this isn't a union type annotation and we should backtrack and try to parse it as an expression instead.
-    if (!matchType(parser)) return resetIndex(parser, index, current, false);
-    
-    // Then, we need to match a vertical bar symbol. If it doesn't match, then this isn't a union type annotation and we should backtrack and try to parse it as an expression instead.
-    if (!match(parser, TOKEN_KIND_PIPE)) return resetIndex(parser, index, current, false);
-    // Finally, we need to match another type. If it doesn't match, then this isn't a union type annotation and we should backtrack and try to parse it as an expression instead. If it does match, then this is a valid union type annotation and we can return true.
-    
-    if (!matchType(parser)) return resetIndex(parser, index, current, false);
-    return resetIndex(parser, index, current, true);
-}
-
 static bool matchVoidType(Parser* parser) {
     return match(parser, TOKEN_KIND_VOID);
 }
@@ -521,8 +508,27 @@ static bool matchDynamicType(Parser* parser) {
     return match(parser, TOKEN_KIND_DYNAMIC);
 }
 
+static bool matchNonCallableType(Parser* parser) {
+    return matchBehaviorType(parser) || matchVoidType(parser) || matchMetaclassType(parser) || matchDynamicType(parser) || matchGenericType(parser);
+}
+
+static bool matchNonUnionType(Parser* parser) {
+    return matchNonCallableType(parser) || matchCallableType(parser);
+}
+
+static bool matchUnionType(Parser* parser) {
+    int index = parser->index;
+    Token current = parser->current;
+
+    // Match members without re-entering union detection.
+    if (!matchNonUnionType(parser)) return resetIndex(parser, index, current, false);
+    if (!match(parser, TOKEN_KIND_PIPE)) return resetIndex(parser, index, current, false);
+    if (!matchNonUnionType(parser)) return resetIndex(parser, index, current, false);
+    return resetIndex(parser, index, current, true);
+}
+
 static bool matchType(Parser* parser) {
-    return matchBehaviorType(parser) || matchVoidType(parser) || matchMetaclassType(parser) || matchCallableType(parser) || matchGenericType(parser) || matchUnionType(parser) || matchDynamicType(parser);
+    return matchUnionType(parser) || matchNonUnionType(parser);
 }
 
 static Ast* behaviorType(Parser* parser) {

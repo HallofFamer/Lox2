@@ -910,7 +910,9 @@ static bool isBehaviorTypeParameter(Resolver* resolver, Token token) {
     }
 
     for (int i = 0; resolver->currentClass->typeParams[i].length != 0; i++) {
-        if (tokensEqual(&token, &resolver->currentClass->typeParams[i])) return true;
+        if (tokensEqual(&token, &resolver->currentClass->typeParams[i])) {
+            return true;
+        }
     }
     return false;
 }
