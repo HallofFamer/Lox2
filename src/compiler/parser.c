@@ -506,7 +506,7 @@ static bool matchDynamicType(Parser* parser) {
 }
 
 static bool matchNonCallableType(Parser* parser) {
-    return matchBehaviorType(parser) || matchVoidType(parser) || matchMetaclassType(parser) || matchDynamicType(parser) || matchGenericType(parser);
+    return matchVoidType(parser) || matchMetaclassType(parser) || matchDynamicType(parser) || matchGenericType(parser) || matchBehaviorType(parser);
 }
 
 static bool matchNonUnionType(Parser* parser) {
