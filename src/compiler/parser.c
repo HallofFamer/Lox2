@@ -1829,7 +1829,27 @@ static bool checkGenericReturnType(Parser* parser, bool* hasReturnType) {
     return resetIndex(parser, index, current, true);
 }
 
+static bool checkUnionReturnType(Parser* parser, bool* hasReturnType) {
+    int index = parser->index;
+    Token current = parser->current;
+    bool hadError = parser->hadError;
+    bool panicMode = parser->panicMode;
+
+    Ast* returnType = type_(parser, false, false);
+    bool isUnion = returnType != NULL && !returnType->attribute.isFunction && !returnType->attribute.isGeneric && astNumChild(returnType) >= 2;
+    bool isFunctionDeclaration = isUnion && match(parser, TOKEN_KIND_IDENTIFIER);
+
+    if (returnType != NULL) freeAst(returnType, true);
+    parser->hadError = hadError;
+    parser->panicMode = panicMode;
+    resetIndex(parser, index, current, isFunctionDeclaration);
+
+    if (isFunctionDeclaration) *hasReturnType = true;
+    return isFunctionDeclaration;
+}
+
 static bool matchFunDeclarationWithReturnType(Parser* parser, bool* hasReturnType) {
+    if (checkUnionReturnType(parser, hasReturnType)) return true;
     if (checkBehaviorReturnType(parser) || checkMetaclassReturnType(parser)) {
 		// If the declaration starts with a valid behavior or metaclass return type annotation followed by an identifier, it's a valid function declaration with a return type annotation. 
         // Set hasReturnType to true and return true.

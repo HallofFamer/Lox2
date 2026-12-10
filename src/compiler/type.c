@@ -126,8 +126,8 @@ CallableTypeInfo* newCallableTypeInfo(int id, TypeCategory category, ObjString* 
     return callableType;
 }
 
-CallableTypeInfo* newCallableTypeInfoWithFormalParameters(int id, TypeCategory category, ObjString* name, TypeInfo* returnType, int numParameters, ...) {
-    if (numParameters > UINT4_MAX) {
+CallableTypeInfo* newCallableTypeInfoWithFormalParameters(int id, TypeCategory category, ObjString* name, TypeInfo* returnType, int numTypeParameters, ...) {
+    if (numTypeParameters > UINT4_MAX) {
         fprintf(stderr, "Can't have more than %d type parameters in a callable type.\n", UINT4_MAX);
         exit(1);
     }
@@ -143,9 +143,9 @@ CallableTypeInfo* newCallableTypeInfoWithFormalParameters(int id, TypeCategory c
         if (callableType->formalTypeParams != NULL) {
             TypeInfoArrayInit(callableType->formalTypeParams);
             va_list args;
-            va_start(args, numParameters);
+            va_start(args, numTypeParameters);
 
-            for (int i = 0; i < numParameters; i++) {
+            for (int i = 0; i < numTypeParameters; i++) {
                 TypeInfo* type = va_arg(args, TypeInfo*);
                 TypeInfoArrayAdd(callableType->formalTypeParams, type);
             }
