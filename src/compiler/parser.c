@@ -1003,8 +1003,13 @@ static Ast* lessThan(Parser* parser, Token token, Ast* left, bool canAssign) {
 }
 
 static Ast* pipe(Parser* parser, Token token, Ast* left, bool canAssign) {
-    if (left->kind != AST_EXPR_VARIABLE && left->kind != AST_EXPR_TYPE) return binary(parser, token, left, canAssign);
-    if (left->kind == AST_EXPR_VARIABLE) left->kind = AST_EXPR_TYPE;
+    if (left->kind == AST_EXPR_VARIABLE) {
+        left->kind = AST_EXPR_TYPE;
+    }
+
+    if (left->kind != AST_EXPR_VARIABLE && left->kind != AST_EXPR_TYPE) {
+        parseErrorAtCurrent(parser, "Union types can only be declared with type identifiers.");
+    }
     return unionType(parser, false, left);
 }
 

@@ -621,6 +621,19 @@ static uint32_t hashAliasTypeInfo(TypeInfo* type, uint32_t initialHash) {
 	return mixHashTypeInfo(aliasType->targetType, initialHash);
 }
 
+static uint32_t hashUnionTypeInfo(TypeInfo* type, uint32_t initialHash) {
+    GenericTypeInfo* genericType = AS_GENERIC_TYPE(type);
+    uint32_t hash = initialHash;
+
+    for (int i = 0; i < genericType->actualTypeParams->count; i++) {
+        if (i > 0) hash = mixHashTypeName(hash, " | ", 3);
+        TypeInfo* actualTypeParam = genericType->actualTypeParams->elements[i];
+        if (actualTypeParam != NULL) hash = mixHashTypeInfo(actualTypeParam, hash);
+        else hash = mixHashTypeName(hash, "dynamic", 7);
+    }
+    return hash;
+}
+
 uint32_t hashTypeInfo(TypeInfo* type) {
     if (type == NULL || IS_FIELD_TYPE(type) || IS_METHOD_TYPE(type)) {
         return 0;
