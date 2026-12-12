@@ -649,6 +649,7 @@ uint32_t mixHashTypeInfo(TypeInfo* type, uint32_t initialHash) {
 	if (IS_CALLABLE_TYPE(type)) return hashCallableTypeInfo(type, initialHash);
     else if (IS_GENERIC_TYPE(type)) return hashGenericTypeInfo(type, initialHash);
     else if (IS_ALIAS_TYPE(type)) return hashAliasTypeInfo(type, initialHash);
+    else if (IS_UNION_TYPE(type)) return hashUnionTypeInfo(type, initialHash);
     else return mixHashTypeName(initialHash, type->fullName->chars, type->fullName->length);
 }
 

@@ -777,6 +777,28 @@ static GenericTypeInfo* findGenericTypeFromAst(Resolver* resolver, Ast* ast) {
 	return AS_GENERIC_TYPE(typeTableGet(resolver->vm->typetab, fullGenericName));
 }
 
+static UnionTypeInfo* findUnionTypeFromAst(Resolver* resolver, Ast* ast) {
+    char* unionName = bufferNewCString(UINT16_MAX);
+    size_t length = 0;
+    Ast* memberTypes = astGetChild(ast, 0);
+
+    for (int i = 0; i < memberTypes->children->count; i++) {
+        if (i > 0) {
+            unionName[length++] = '|';
+        }
+
+        Ast* typeParam = memberTypes->children->elements[i];
+        char* typeParamName = typeParam->type != NULL ? createTypeName(typeParam->type, true) : "dynamic";
+        size_t typeParamLength = strlen(typeParamName);
+        memcpy(unionName + length, typeParamName, typeParamLength);
+        length += typeParamLength;
+    }
+
+    unionName[length] = '\0';
+    ObjString* fullUnionName = takeStringPerma(resolver->vm, unionName, (int)length);
+    return AS_UNION_TYPE(typeTableGet(resolver->vm->typetab, fullUnionName));
+}
+
 static void insertTypeParameter(Resolver* resolver, Ast* ast, int index, GenericTypeInfo* genericType) {
     if (ast->type == NULL && astNumChild(ast) == 0) {
         ast->type = insertPlaceholderType(resolver, ast->token);
