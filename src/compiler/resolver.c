@@ -880,6 +880,19 @@ static AliasTypeInfo* insertGenericAliasType(Resolver* resolver, Ast* ast) {
     return AS_ALIAS_TYPE(astInsertHigherOrderType(resolver, ast, (TypeInfo*)aliasType));
 }
 
+static UnionTypeInfo* insertUnionType(Resolver* resolver, Ast* ast) {
+    Ast* memberTypes = astGetChild(ast, 0);
+    UnionTypeInfo* unionType = newUnionTypeInfo(resolver->vm->typetab->count + 1, TYPE_CATEGORY_UNION, emptyString(resolver->vm));
+    
+    for (int i = 0; i < memberTypes->children->count; i++) {
+        Ast* typeParam = memberTypes->children->elements[i];
+        TypeInfo* type = getTypeForSymbol(resolver, typeParam->token, false, false);
+        TypeInfoArrayAdd(unionType->memberTypes, type);
+    }
+    
+    return AS_UNION_TYPE(astInsertHigherOrderType(resolver, ast, (TypeInfo*)unionType));
+}
+
 static SymbolItem* getVariable(Resolver* resolver, Ast* ast) {
     ObjString* symbol = createStringFromToken(resolver->vm, ast->token);
     SymbolItem* item = findLocal(resolver, ast);

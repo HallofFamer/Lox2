@@ -820,8 +820,8 @@ void reduceUnionMemberTypes(UnionTypeInfo* type) {
             memberTypes->elements[writeIndex++] = memberTypes->elements[readIndex];
         }
     }
-    memberTypes->count = writeIndex;
 
+    memberTypes->count = writeIndex;
     free(redundant);
 }
 
