@@ -472,9 +472,9 @@ static bool matchCallableType(Parser* parser) {
     } while (match(parser, TOKEN_KIND_COMMA));
 
     // Finally, we need to match the closing parenthesis. If it doesn't match, then we should backtrack and try to parse it as an expression instead. 
-    // If it does match, then this is a valid callable type annotation and we can return true.
+    // If it does match, then this is a valid callable type annotation and the parser is left after the type.
     if (!match(parser, TOKEN_KIND_RIGHT_PAREN)) return resetIndex(parser, index, current, false);
-    return resetIndex(parser, index, current, true);
+    return true;
 }
 
 static bool matchGenericType(Parser* parser) {
@@ -520,8 +520,10 @@ static bool matchUnionType(Parser* parser) {
     // Match members without re-entering union detection.
     if (!matchNonUnionType(parser)) return resetIndex(parser, index, current, false);
     if (!match(parser, TOKEN_KIND_PIPE)) return resetIndex(parser, index, current, false);
-    if (!matchNonUnionType(parser)) return resetIndex(parser, index, current, false);
-    return resetIndex(parser, index, current, true);
+    do {
+        if (!matchNonUnionType(parser)) return resetIndex(parser, index, current, false);
+    } while (match(parser, TOKEN_KIND_PIPE));
+    return true;
 }
 
 static bool matchType(Parser* parser) {

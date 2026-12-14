@@ -1317,7 +1317,9 @@ static bool isGenericSubtypeOfType(GenericTypeInfo* type, TypeInfo* type2) {
             if (!IS_BEHAVIOR_TYPE(genericSupertype->rawType)) return false;
             else {
                 BehaviorTypeInfo* behaviorSupertype = AS_BEHAVIOR_TYPE(genericSupertype->rawType);
-                if (!isBehaviorSubtypeOfType(subtype, behaviorSupertype)) return false;
+                if (!isBehaviorSubtypeOfType(subtype, behaviorSupertype)) {
+                    return false;
+                }
                 
                 for (int i = 0; i < type->actualTypeParams->count; i++) {
                     if (!isEqualType(type->actualTypeParams->elements[i], genericSupertype->actualTypeParams->elements[i])) {
@@ -1335,7 +1337,9 @@ static bool isGenericSubtypeOfType(GenericTypeInfo* type, TypeInfo* type2) {
             if (!IS_CALLABLE_TYPE(genericSupertype->rawType)) return false;
             else {
                 CallableTypeInfo* callableSupertype = AS_CALLABLE_TYPE(genericSupertype->rawType);
-                if (!isCallableSubtypeOfType(subtype, (TypeInfo*)callableSupertype)) return false;
+                if (!isCallableSubtypeOfType(subtype, (TypeInfo*)callableSupertype)) {
+                    return false;
+                }
                 
                 for (int i = 0; i < type->actualTypeParams->count; i++) {
                     if (!isEqualType(type->actualTypeParams->elements[i], genericSupertype->actualTypeParams->elements[i])) {
