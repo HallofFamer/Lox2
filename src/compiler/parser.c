@@ -492,9 +492,9 @@ static bool matchGenericType(Parser* parser) {
     } while (match(parser, TOKEN_KIND_COMMA));
 
     // Finally, we need to match the closing greater than symbol. 
-    // If it doesn't match, then this isn't a generic type annotation and we should backtrack and try to parse it as an expression instead. If it does match, then this is a valid generic type annotation and we can return true.
+    // If it doesn't match, then this isn't a generic type annotation and we should backtrack and try to parse it as an expression instead. If it does match, then the parser is left after the type.
     if (!match(parser, TOKEN_KIND_GREATER)) return resetIndex(parser, index, current, false);
-    return resetIndex(parser, index, current, true);
+    return true;
 }
 
 static bool matchVoidType(Parser* parser) {
