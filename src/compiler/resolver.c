@@ -882,6 +882,13 @@ static AliasTypeInfo* insertGenericAliasType(Resolver* resolver, Ast* ast) {
 
 static UnionTypeInfo* insertUnionType(Resolver* resolver, Ast* ast) {
     Ast* memberTypes = astGetChild(ast, 0);
+    UnionTypeInfo* existingUnionType = findUnionTypeFromAst(resolver, ast);
+    if (existingUnionType != NULL) {
+        ast->type = (TypeInfo*)existingUnionType;
+        insertUserDefinedTypeIntoModule(resolver->vm, resolver->vm->currentModule, ast->type, false);
+        return existingUnionType;
+    }
+
     UnionTypeInfo* unionType = newUnionTypeInfo(resolver->vm->typetab->count + 1, TYPE_CATEGORY_UNION, emptyString(resolver->vm));
     
     for (int i = 0; i < memberTypes->children->count; i++) {

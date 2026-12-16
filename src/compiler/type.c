@@ -1353,7 +1353,9 @@ static bool isGenericSubtypeOfType(GenericTypeInfo* type, TypeInfo* type2) {
                 return true;
             }
         }
-        else return isCallableSubtypeOfType(subtype, type2);
+        else {
+            return isCallableSubtypeOfType(subtype, type2);
+        }
     }
     return false;
 }
