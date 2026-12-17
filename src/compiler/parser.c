@@ -510,7 +510,7 @@ static bool matchNonCallableType(Parser* parser) {
 }
 
 static bool matchNonUnionType(Parser* parser) {
-    return matchNonCallableType(parser) || matchCallableType(parser);
+    return matchCallableType(parser) || matchNonCallableType(parser);
 }
 
 static bool matchUnionType(Parser* parser) {
