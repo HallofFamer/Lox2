@@ -601,11 +601,12 @@ LOX_METHOD(Promise, thenAll) {
     ObjArray* promises = AS_ARRAY(promiseLoad(vm, self, "promises"));
     ObjPromise* allPromise = AS_PROMISE(promiseLoad(vm, self, "allPromise"));
     ObjArray* results = AS_ARRAY(promiseLoad(vm, self, "results"));
+    
     int remainingCount = AS_INT(promiseLoad(vm, self, "remainingCount"));
     int index = AS_INT(promiseLoad(vm, self, "index"));
-
     valueArrayPut(vm, &results->elements, index, args[0]);
     remainingCount--;
+    
     for (int i = 0; i < promises->elements.count; i++) {
         ObjPromise* promise = AS_PROMISE(promises->elements.values[i]);
         promiseCapture(vm, promise, "remainingCount", INT_VAL(remainingCount));

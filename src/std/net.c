@@ -474,8 +474,8 @@ LOX_METHOD(IPAddress, getDomain) {
     ASSERT_ARG_COUNT("IPAddress::getDomain()", 0);
     ObjInstance* self = AS_INSTANCE(receiver);
     ObjString* address = AS_STRING(getObjField(vm, self, "address"));
+    
     int status = -1;
-
     ObjString* domain = dnsGetDomainFromIPAddress(vm, address->chars, &status);
     if (status) THROW_EXCEPTION(clox.std.net.DomainHostException, "Failed to get domain information for IP Address.");
     RETURN_OBJ(domain);
@@ -485,7 +485,10 @@ LOX_METHOD(IPAddress, getDomainAsync) {
     ASSERT_ARG_COUNT_ASYNC("IPAddress::getDomainAsync()", 0);
     ObjInstance* self = AS_INSTANCE(receiver);
     ObjPromise* promise = dnsGetDomainFromIPAddressAsync(vm, self, dnsOnGetNameInfo);
-    if (promise == NULL) RETURN_PROMISE_EX(clox.std.net.IPAddressException, "Failed to get domain name from IP Address.");
+
+    if (promise == NULL) {
+        RETURN_PROMISE_EX(clox.std.net.IPAddressException, "Failed to get domain name from IP Address.");
+    }
     RETURN_OBJ(promise);
 }
 

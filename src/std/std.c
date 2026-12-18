@@ -99,6 +99,7 @@ static void defineLangTypes(VM* vm) {
     defineSpecialClass(vm, "Behavior", BEHAVIOR_CLASS);
     vm->classClass = defineSpecialClass(vm, "Class", BEHAVIOR_CLASS);
     vm->metaclassClass = defineSpecialClass(vm, "Metaclass", BEHAVIOR_METACLASS);
+   
     defineSpecialClass(vm, "Object class", BEHAVIOR_METACLASS);
     defineSpecialClass(vm, "Behavior class", BEHAVIOR_METACLASS);
     defineSpecialClass(vm, "Class class", BEHAVIOR_METACLASS);

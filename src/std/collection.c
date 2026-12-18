@@ -96,8 +96,8 @@ static int dictFindIndex(ObjDictionary* dict, Value key) {
             if (IS_NIL(entry->value)) {
                 return -1;
             }
-            else {
-                if (tombstone == NULL) tombstone = entry;
+            else if (tombstone == NULL) {
+                tombstone = entry;
             }
         }
         else if (entry->key == key) {

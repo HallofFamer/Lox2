@@ -383,14 +383,15 @@ LOX_METHOD(FileClass, open) {
     ASSERT_ARG_COUNT("File class::open(pathname, mode)", 2);
     ASSERT_ARG_TYPE("File class::open(pathname, mode)", 0, String);
     ASSERT_ARG_TYPE("File class::open(pathname, mode)", 1, String);
+
     ObjFile* file = newFile(vm, AS_STRING(args[0]));
     char* mode = AS_CSTRING(args[1]);
-
     push(vm, OBJ_VAL(file));
+
     char* streamClass = streamClassName(mode);
     if (streamClass == NULL) THROW_EXCEPTION(clox.std.io.IOException, "Invalid file open mode specified.");
     ObjInstance* stream = newInstance(vm, getNativeClass(vm, streamClass));
-    
+
     if (!setFileField(vm, stream, file, mode)) THROW_EXCEPTION(clox.std.io.IOException, "Cannot open IO stream, file either does not exist or require additional permission to access."); 
     loadFileOperation(vm, file, streamClass);
     pop(vm);
