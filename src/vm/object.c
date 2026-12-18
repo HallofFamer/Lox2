@@ -305,10 +305,11 @@ ObjPromise* newPromise(VM* vm, PromiseState state, Value value, Value executor){
     promise->executor = executor;
     promise->onCatch = NIL_VAL;
     promise->onFinally = NIL_VAL;
-    push(vm, OBJ_VAL(promise));
 
+    push(vm, OBJ_VAL(promise));
     promise->captures = newDictionary(vm);
     initValueArray(&promise->handlers, promise->obj.generation);
+    
     pop(vm);
     return promise;
 }
@@ -390,7 +391,7 @@ Value getObjFieldByIndex(VM* vm, ObjInstance* object, int index) {
 void setObjField(VM* vm, ObjInstance* object, char* name, Value value) {
     PROCESS_WRITE_BARRIER((Obj*)object, value);
     IDMap* idMap = getShapeIndexes(vm, object->obj.shapeID);
-    ObjString* key = newStringPerma(vm, name);
+    ObjString* key = newStringPerma(vm, name);   
     int index;
     push(vm, OBJ_VAL(key));
 

@@ -67,7 +67,7 @@ void freeGC(VM* vm);
 void addToRemSet(VM* vm, Obj* object, GCGenerationType generation);
 void markObject(VM* vm, Obj* object, GCGenerationType generation);
 void markValue(VM* vm, Value value, GCGenerationType generation);
-void markRememberedSet(VM* vm, GCGenerationType generation);
+void markRemSet(VM* vm, GCGenerationType generation);
 void collectGarbage(VM* vm, GCGenerationType generation);
 void freeObjects(VM* vm);
 

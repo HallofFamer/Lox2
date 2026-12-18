@@ -197,7 +197,7 @@ static void markGlobals(VM* vm, GCGenerationType generation) {
     markArray(vm, &vm->currentModule->varFields, generation);
 }
 
-void markRememberedSet(VM* vm, GCGenerationType generation) {
+void markRemSet(VM* vm, GCGenerationType generation) {
     GCRemSet* remSet = &vm->gc->generations[generation]->remSet;
     for (int i = 0; i < remSet->capacity; i++) {
         GCRemEntry* entry = &remSet->entries[i];
@@ -728,7 +728,7 @@ static void markRoots(VM* vm, GCGenerationType generation) {
     }
 
     markGlobals(vm, generation);
-    markRememberedSet(vm, generation);
+    markRemSet(vm, generation);
 }
 
 static void traceReferences(VM* vm, GCGenerationType generation) {

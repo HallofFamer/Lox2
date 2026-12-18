@@ -469,7 +469,12 @@ TypeInfo* defineCallableTypeInfoWithName(VM* vm, TypeCategory category, ObjStrin
 }
 
 TypeInfo* defineGenericTypeInfoWithName(VM* vm, ObjString* name, TypeInfo* rawType, int numParams, ...) {
-	va_list args;
+    if (numParams > UINT4_MAX) {
+        runtimeError(vm, "Cannot define generic type '%s' with more than %d type parameters.", name->chars, UINT4_MAX);
+        exit(70);
+    }
+    
+    va_list args;
 	va_start(args, numParams);
 	GenericTypeInfo* existingGenericType = findGenericTypeInfoWithName(vm, rawType, numParams, &args);
 	va_end(args);

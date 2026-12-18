@@ -242,6 +242,7 @@ static ObjArray* makeTraitArray(VM* vm, uint8_t behaviorCount) {
         behaviorCount--;
         pop(vm);
     }
+
     push(vm, OBJ_VAL(traits));
     return traits;
 }
