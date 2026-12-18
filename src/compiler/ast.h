@@ -96,6 +96,7 @@ typedef struct {
     bool isOptional;
 	bool isReified;
     bool isTyped;
+    bool isUnion;
     bool isVariadic;
     bool isVoid;
     bool isYieldFrom;
@@ -126,6 +127,7 @@ static inline AstAttribute astInitAttribute() {
         .isOptional = false,
 		.isReified = false,
         .isTyped = false,
+        .isUnion = false,
         .isVariadic = false,
         .isVoid = false,    
         .isYieldFrom = false

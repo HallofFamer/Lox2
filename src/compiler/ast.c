@@ -257,6 +257,18 @@ static void astPopulateNestedTypeParameters(Ast* typeParam, TypeInfo* type) {
             }
         }
     }
+    else if (IS_UNION_TYPE(type)) {
+        UnionTypeInfo* unionType = AS_UNION_TYPE(type);
+        if (unionType->memberTypes->count > 0) {
+            Ast* typeParams = astInitTypeParameters(typeParam);
+            typeParams->symtab = typeParam->symtab;
+            
+            for (int i = 0; i < unionType->memberTypes->count; i++) {
+                TypeInfo* memberType = unionType->memberTypes->elements[i];
+                astInsertTypeParameter(typeParams, memberType);
+            }
+        }
+    }
 }
 
 Ast* astInsertTypeParameter(Ast* ast, TypeInfo* type) {

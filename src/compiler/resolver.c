@@ -1344,6 +1344,10 @@ static void resolveType(Resolver* resolver, Ast* ast) {
             ast->type = baseType;
         }
     }
+    else if (ast->attribute.isUnion) {
+        resolveChild(resolver, ast, 0);
+        insertUnionType(resolver, ast);
+    }
     else {
         SymbolItem* item = symbolTableLookup(resolver->currentSymtab, createStringFromToken(resolver->vm, ast->token));
         if (item != NULL && item->category == SYMBOL_CATEGORY_PLACEHOLDER) {

@@ -646,6 +646,7 @@ static Ast* unionType(Parser* parser, bool allowVoid, Ast* firstMember) {
         astAppendChild(type, memberType);
     } while (match(parser, TOKEN_KIND_PIPE));
 
+    type->attribute.isUnion = true;
     return type;
 }
 

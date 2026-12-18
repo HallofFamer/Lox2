@@ -1050,6 +1050,24 @@ static void typeCheckArray(TypeChecker* typeChecker, Ast* ast) {
     defineAstType(typeChecker, ast, "clox.std.collection.Array", NULL);
 }
 
+static void typeCheckAs(TypeChecker* typeChecker, Ast* ast) {
+    typeCheckChild(typeChecker, ast, 0);
+    Ast* child = astGetChild(ast, 0);
+    if (child->type == NULL) return;
+    ObjString* typeName = createStringFromToken(typeChecker->vm, ast->token);
+    TypeInfo* targetType = typeTableGet(typeChecker->vm->typetab, typeName);
+    
+    if (targetType == NULL) {
+        typeError(typeChecker, "Type %s is not defined.", typeName->chars);
+        return;
+    }
+    
+    if (!isSubtypeOfType(child->type, targetType)) {
+        typeError(typeChecker, "Cannot cast from %s to %s.", child->type->shortName->chars, targetType->shortName->chars);
+    }
+    defineAstType(typeChecker, ast, targetType->fullName->chars, NULL);
+}
+
 static void typeCheckAssign(TypeChecker* typeChecker, Ast* ast) {
     ObjString* name = copyStringPerma(typeChecker->vm, ast->token.start, ast->token.length);
     SymbolItem* item = symbolTableLookup(ast->symtab, name);
@@ -1259,6 +1277,9 @@ static void typeCheckExpression(TypeChecker* typeChecker, Ast* ast) {
             break;
         case AST_EXPR_ARRAY:
             typeCheckArray(typeChecker, ast);
+            break;
+        case AST_EXPR_AS:
+            typeCheckAs(typeChecker, ast);
             break;
         case AST_EXPR_ASSIGN:
             typeCheckAssign(typeChecker, ast);
