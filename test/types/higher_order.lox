@@ -25,7 +25,7 @@ val toUppercase = String fun(String original) {
 }
 
 println("URL is: ${createURL("https://example.com")("path")}")
-println("abc to uppercase is: ${toUppercase("abc")}")
+println("'abc' to uppercase is: '${toUppercase("abc")}'")
 
 class Calculator { 
 

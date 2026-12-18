@@ -26,7 +26,7 @@ class Car extends Vehicle {
 	val model
     var Int numPassengers = 0
 	
-	__init__(String brand, model, Int year){ 
+	__init__(String brand, dynamic model, Int year){ 
         super.__init__(year, 0)
 	    this.brand = brand
 		this.model = model

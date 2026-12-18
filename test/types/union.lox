@@ -8,7 +8,28 @@ void printSum(Number | String a, Number | String b) {
     println(a + b)
 }
 
+class UnionCalculator {
+	val Number | String a
+	val Number | String b
+	
+	__init__(Number | String a, Number | String b) {
+		this.a = a
+		this.b = b
+	}
+
+	Number | String sum() { 
+		return this.a + this.b 
+	}
+	
+	void printSum() { 
+		println(this.a + this.b)
+	}
+}
+
 println(sum(3.5, 5))
 println(sum("Hello", "World"))
 printSum(1.5, 2.6)
 printSum("Hello", "World")
+
+val calc = UnionCalculator(10, 20)
+println(calc.sum())
