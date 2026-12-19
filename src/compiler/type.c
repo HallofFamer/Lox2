@@ -790,6 +790,7 @@ void reduceUnionMemberTypes(UnionTypeInfo* type) {
     TypeInfoArray* memberTypes = type->memberTypes;
     if (memberTypes == NULL || memberTypes->count < 2) return;
     bool* redundant = (bool*)calloc(memberTypes->count, sizeof(bool));
+
     if (redundant == NULL) {
         fprintf(stderr, "Failed to allocate memory for redundant member types.\n");
         exit(1);

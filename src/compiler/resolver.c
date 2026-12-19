@@ -889,8 +889,7 @@ static UnionTypeInfo* insertUnionType(Resolver* resolver, Ast* ast) {
         return existingUnionType;
     }
 
-    UnionTypeInfo* unionType = newUnionTypeInfo(resolver->vm->typetab->count + 1, TYPE_CATEGORY_UNION, emptyString(resolver->vm));
-    
+    UnionTypeInfo* unionType = newUnionTypeInfo(resolver->vm->typetab->count + 1, emptyString(resolver->vm), emptyString(resolver->vm));
     for (int i = 0; i < memberTypes->children->count; i++) {
         Ast* typeParam = memberTypes->children->elements[i];
         TypeInfo* type = getTypeForSymbol(resolver, typeParam->token, false, false);
