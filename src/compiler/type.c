@@ -303,7 +303,7 @@ UnionTypeInfo* newUnionTypeInfoWithMembers(int id, ObjString* shortName, ObjStri
             }
 
             va_end(args);
-            reduceUnionMemberTypes(unionType->memberTypes);
+            reduceUnionMemberTypes(unionType);
             qsort(unionType->memberTypes->elements, unionType->memberTypes->count, sizeof(TypeInfo*), compareTypeInfo);
         }
     }

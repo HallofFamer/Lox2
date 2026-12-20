@@ -346,14 +346,14 @@ static void synchronize(Parser* parser) {
 static Ast* expression(Parser* parser);
 static Ast* variable(Parser* parser, Token token, bool canAssign);
 static Ast* innerType(Parser* parser, bool allowVoid);
-static Ast* type_(Parser* parser, bool allowEmpty, bool checkParam);
+static Ast* type_(Parser* parser, bool allowEmpty, bool checkParam, bool allowVoid);
 static Ast* statement(Parser* parser);
 static Ast* block(Parser* parser);
 static Ast* typeParameters(Parser* parser, Token token);
 static Ast* function(Parser* parser, Ast* returnType, bool isAsync, bool isLambda, bool isVoid);
 static Ast* declaration(Parser* parser);
 static Ast* funDeclaration(Parser* parser, bool isAsync, bool hasReturnType);
-static bool matchType(Parser* parser);
+static bool matchType(Parser* parser, bool allowVoid);
 static ParseRule* getRule(TokenKind type);
 static Ast* parsePrecedence(Parser* parser, Precedence precedence);
 
@@ -418,7 +418,7 @@ static Ast* and_(Parser* parser, Token token, Ast* left, bool canAssign) {
 }
 
 static Ast* as_(Parser* parser, Token token, Ast* left, bool canAssign) {
-    Ast* right = type_(parser, false, false);
+    Ast* right = type_(parser, false, false, true);
     return newAst(AST_EXPR_AS, token, 2, left, right);
 }
 
@@ -449,7 +449,7 @@ static bool matchMetaclassType(Parser* parser) {
     return false;
 }
 
-static bool matchNonCallableType(Parser* parser);
+static bool matchNonCallableType(Parser* parser, bool allowVoid);
 
 static bool matchCallableType(Parser* parser) {
     int index = parser->index;
@@ -457,7 +457,7 @@ static bool matchCallableType(Parser* parser) {
 
     // First we need to match a return type declaration, it can be a void keyword or any non-callable type annotation.
     // If it doesn't match, then this isn't a callable type annotation and we should backtrack and try to parse it as an expression instead.
-    if (!matchNonCallableType(parser)) {
+    if (!matchNonCallableType(parser, true)) {
         return resetIndex(parser, index, current, false);
     }
 
@@ -468,7 +468,7 @@ static bool matchCallableType(Parser* parser) {
 
     // Then, we need to match a list of parameter types. Each parameter type can be any valid type annotation, and they are separated by commas.
     do {
-        if (!matchType(parser)) return resetIndex(parser, index, current, false);
+        if (!matchType(parser, false)) return resetIndex(parser, index, current, false);
     } while (match(parser, TOKEN_KIND_COMMA));
 
     // Finally, we need to match the closing parenthesis. If it doesn't match, then we should backtrack and try to parse it as an expression instead. 
@@ -488,7 +488,7 @@ static bool matchGenericType(Parser* parser) {
 
     // Then, we need to match a list of type parameters. Each type parameter can be any valid type annotation, and they are separated by commas. If any of the type parameters don't match, then this isn't a generic type annotation and we should backtrack and try to parse it as an expression instead.
     do {
-        if (!match(parser, TOKEN_KIND_VOID) && !matchType(parser)) return resetIndex(parser, index, current, false);
+        if (!matchType(parser, false)) return resetIndex(parser, index, current, false);
     } while (match(parser, TOKEN_KIND_COMMA));
 
     // Finally, we need to match the closing greater than symbol. 
@@ -505,29 +505,29 @@ static bool matchDynamicType(Parser* parser) {
     return match(parser, TOKEN_KIND_DYNAMIC);
 }
 
-static bool matchNonCallableType(Parser* parser) {
-    return matchVoidType(parser) || matchMetaclassType(parser) || matchDynamicType(parser) || matchGenericType(parser) || matchBehaviorType(parser);
+static bool matchNonCallableType(Parser* parser, bool allowVoid) {
+    return (allowVoid && matchVoidType(parser)) || matchMetaclassType(parser) || matchDynamicType(parser) || matchGenericType(parser) || matchBehaviorType(parser);
 }
 
-static bool matchNonUnionType(Parser* parser) {
-    return matchCallableType(parser) || matchNonCallableType(parser);
+static bool matchNonUnionType(Parser* parser, bool allowVoid) {
+    return matchCallableType(parser) || matchNonCallableType(parser, allowVoid);
 }
 
-static bool matchUnionType(Parser* parser) {
+static bool matchUnionType(Parser* parser, bool allowVoid) {
     int index = parser->index;
     Token current = parser->current;
 
     // Match members without re-entering union detection.
-    if (!matchNonUnionType(parser)) return resetIndex(parser, index, current, false);
+    if (!matchNonUnionType(parser, allowVoid)) return resetIndex(parser, index, current, false);
     if (!match(parser, TOKEN_KIND_PIPE)) return resetIndex(parser, index, current, false);
     do {
-        if (!matchNonUnionType(parser)) return resetIndex(parser, index, current, false);
+        if (!matchNonUnionType(parser, allowVoid)) return resetIndex(parser, index, current, false);
     } while (match(parser, TOKEN_KIND_PIPE));
     return true;
 }
 
-static bool matchType(Parser* parser) {
-    return matchUnionType(parser) || matchNonUnionType(parser);
+static bool matchType(Parser* parser, bool allowVoid) {
+    return matchUnionType(parser, allowVoid) || matchNonUnionType(parser, allowVoid);
 }
 
 static Ast* behaviorType(Parser* parser) {
@@ -586,7 +586,7 @@ static Ast* genericType(Parser* parser) {
     do {
         arity++;
         if (arity > UINT4_MAX) parseErrorAtCurrent(parser, "Can't have more than 15 generic types.");
-		paramType = innerType(parser, true);
+		paramType = innerType(parser, false);
         astAppendChild(paramTypes, paramType);
     } while (match(parser, TOKEN_KIND_COMMA));
 
@@ -658,7 +658,7 @@ static Ast* innerType(Parser* parser, bool allowVoid) {
     return type;
 }
 
-static Ast* type_(Parser* parser, bool allowEmpty, bool checkParam) {
+static Ast* type_(Parser* parser, bool allowEmpty, bool checkParam, bool allowVoid) {
     Ast* type = NULL;
     if (check(parser, TOKEN_KIND_IDENTIFIER) && checkNext(parser, TOKEN_KIND_LESS)) {
         type = genericType(parser);
@@ -672,6 +672,10 @@ static Ast* type_(Parser* parser, bool allowEmpty, bool checkParam) {
     else if ((checkParam && (checkBoth(parser, TOKEN_KIND_IDENTIFIER) || (check(parser, TOKEN_KIND_IDENTIFIER) && checkNext(parser, TOKEN_KIND_PIPE)))) || (!checkParam && check(parser, TOKEN_KIND_IDENTIFIER))) {
         type = behaviorType(parser);
     }
+    else if (check(parser, TOKEN_KIND_VOID)) {
+        if (!allowVoid) parseErrorAtCurrent(parser, "Void type is not allowed here.");
+        type = voidType(parser);
+    }
     else if (check(parser, TOKEN_KIND_DYNAMIC)) {
         type = dynamicType(parser);
     }
@@ -684,7 +688,7 @@ static Ast* type_(Parser* parser, bool allowEmpty, bool checkParam) {
     }
 
     if (match(parser, TOKEN_KIND_PIPE)) {
-        return unionType(parser, false, type);
+        return unionType(parser, allowVoid, type);
     }
     return type;
 }
@@ -1031,7 +1035,7 @@ static Ast* variable(Parser* parser, Token token, bool canAssign) {
 
 static Ast* parameter(Parser* parser, bool isLambda, const char* message) {
     bool isMutable = match(parser, TOKEN_KIND_VAR);
-    Ast* type = isLambda ? emptyAst(AST_EXPR_TYPE, emptyToken()) : type_(parser, true, true);
+    Ast* type = isLambda ? emptyAst(AST_EXPR_TYPE, emptyToken()) : type_(parser, true, true, false);
     consume(parser, TOKEN_KIND_IDENTIFIER, message);
 
     Ast* param = newAst(AST_EXPR_PARAM, previousToken(parser), 1, type);
@@ -1224,7 +1228,7 @@ static Ast* methods(Parser* parser, Token* name) {
 
 static Ast* superclass_(Parser* parser) {
     if (match(parser, TOKEN_KIND_EXTENDS)) {
-        return type_(parser, false, false);
+        return type_(parser, false, false, true);
     }
     return emptyAst(AST_EXPR_TYPE, parser->rootClass);
 }
@@ -1240,7 +1244,7 @@ static Ast* traits(Parser* parser, Token* name) {
             parseErrorAtCurrent(parser, "Can't have more than 15 parameters.");
         }
 
-        Ast* trait = type_(parser, false, false);
+        Ast* trait = type_(parser, false, false, true);
         astAppendChild(traitList, trait);
     } while (match(parser, TOKEN_KIND_COMMA));
 
@@ -1843,7 +1847,7 @@ static bool checkUnionReturnType(Parser* parser, bool* hasReturnType) {
     bool hadError = parser->hadError;
     bool panicMode = parser->panicMode;
 
-    Ast* returnType = type_(parser, false, false);
+    Ast* returnType = type_(parser, false, false, true);
     bool isUnion = returnType != NULL && !returnType->attribute.isFunction && !returnType->attribute.isGeneric && astNumChild(returnType) >= 2;
     bool isFunctionDeclaration = isUnion && match(parser, TOKEN_KIND_IDENTIFIER);
 
@@ -1924,7 +1928,7 @@ static bool matchFunDeclaration(Parser* parser, bool* isAsync, bool* hasReturnTy
 
 static Ast* funDeclaration(Parser* parser, bool isAsync, bool hasReturnType) {
     bool isVoid = (previousTokenKind(parser) == TOKEN_KIND_VOID);
-    Ast* returnType = hasReturnType ? type_(parser, false, false) : emptyAst(AST_EXPR_TYPE, emptyToken());
+    Ast* returnType = hasReturnType ? type_(parser, false, false, true) : emptyAst(AST_EXPR_TYPE, emptyToken());
     consume(parser, TOKEN_KIND_IDENTIFIER, "Expect function name.");
     Token name = previousToken(parser);
     Ast* typeParams = check(parser, TOKEN_KIND_LESS) ? typeParameters(parser, name) : NULL;
@@ -2003,7 +2007,7 @@ static Ast* typeDeclaration(Parser* parser) {
     Ast* typeParams = check(parser, TOKEN_KIND_LESS) ? typeParameters(parser, name) : NULL;
     consume(parser, TOKEN_KIND_EQUAL, "Expect '=' after type name.");
 
-    Ast* typeDef = type_(parser, false, true);
+    Ast* typeDef = type_(parser, false, true, true);
     consumeTerminator(parser, "Expect semicolon or new line after type declaration.");
     Ast* ast = newAst(AST_DECL_TYPE, name, 1, typeDef);
 
