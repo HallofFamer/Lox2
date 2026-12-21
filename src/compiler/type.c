@@ -319,7 +319,10 @@ static char* createCallableTypeName(CallableTypeInfo* callableType, bool isFullN
         size_t returnTypeLength = strlen(returnTypeName);
         memcpy(callableName, returnTypeName, returnTypeLength);
         length += returnTypeLength;
-        if (isHigherOrderType(callableType->returnType)) free(returnTypeName);
+
+        if (isHigherOrderType(callableType->returnType)) {
+            free(returnTypeName);
+        }
     }
     else {
         memcpy(callableName, "dynamic", 7);
@@ -348,7 +351,10 @@ static char* createCallableTypeName(CallableTypeInfo* callableType, bool isFullN
                 size_t formalTypeLength = strlen(formalTypeName);
                 memcpy(callableName + length, formalTypeName, formalTypeLength);
                 length += formalTypeLength;
-                if (isHigherOrderType(formalType)) free(formalTypeName);
+
+                if (isHigherOrderType(formalType)) {
+                    free(formalTypeName);
+                }
             }
             else {
                 memcpy(callableName + length, "dynamic", 7);
@@ -376,7 +382,10 @@ static char* createCallableTypeName(CallableTypeInfo* callableType, bool isFullN
             size_t paramTypeLength = strlen(paramTypeName);
             memcpy(callableName + length, paramTypeName, paramTypeLength);
             length += paramTypeLength;
-            if (isHigherOrderType(paramType)) free(paramTypeName);
+
+            if (isHigherOrderType(paramType)) {
+                free(paramTypeName);
+            }
         }
         else {
             memcpy(callableName + length, "dynamic", 7);
@@ -398,7 +407,10 @@ static char* createGenericTypeName(GenericTypeInfo* genericType, bool isFullName
         size_t rawTypeLength = strlen(rawTypeName);
         memcpy(genericName, rawTypeName, rawTypeLength);
         length += rawTypeLength;
-        if (isHigherOrderType(genericType->rawType)) free(rawTypeName);
+
+        if (isHigherOrderType(genericType->rawType)) {
+            free(rawTypeName);
+        }
     }
     else {
         memcpy(genericName, "dynamic", 7);
@@ -418,7 +430,10 @@ static char* createGenericTypeName(GenericTypeInfo* genericType, bool isFullName
             size_t paramTypeLength = strlen(paramTypeName);
             memcpy(genericName + length, paramTypeName, paramTypeLength);
             length += paramTypeLength;
-            if (isHigherOrderType(paramType)) free(paramTypeName);
+            
+            if (isHigherOrderType(paramType)) {
+                free(paramTypeName);
+            }
         }
         else {
             memcpy(genericName + length, "dynamic", 7);

@@ -896,6 +896,7 @@ static UnionTypeInfo* insertUnionType(Resolver* resolver, Ast* ast) {
         TypeInfoArrayAdd(unionType->memberTypes, type);
     }
     
+    reduceUnionMemberTypes(unionType);
     return AS_UNION_TYPE(astInsertHigherOrderType(resolver, ast, (TypeInfo*)unionType));
 }
 
