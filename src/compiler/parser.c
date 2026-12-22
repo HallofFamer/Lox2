@@ -467,9 +467,11 @@ static bool matchCallableType(Parser* parser) {
     if (!match(parser, TOKEN_KIND_LEFT_PAREN)) return resetIndex(parser, index, current, false);
 
     // Then, we need to match a list of parameter types. Each parameter type can be any valid type annotation, and they are separated by commas.
-    do {
-        if (!matchType(parser, false)) return resetIndex(parser, index, current, false);
-    } while (match(parser, TOKEN_KIND_COMMA));
+    if (!check(parser, TOKEN_KIND_RIGHT_PAREN)) {
+        do {
+            if (!matchType(parser, false)) return resetIndex(parser, index, current, false);
+        } while (match(parser, TOKEN_KIND_COMMA));
+    }
 
     // Finally, we need to match the closing parenthesis. If it doesn't match, then we should backtrack and try to parse it as an expression instead. 
     // If it does match, then this is a valid callable type annotation and the parser is left after the type.

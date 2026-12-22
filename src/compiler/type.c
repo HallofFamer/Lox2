@@ -455,7 +455,10 @@ static char* createAliasTypeName(AliasTypeInfo* aliasType, bool isFullName) {
         size_t targetTypeLength = strlen(targetTypeName);
         memcpy(aliasName, targetTypeName, targetTypeLength);
         length += targetTypeLength;
-        if (isHigherOrderType(aliasType->targetType)) free(targetTypeName);
+
+        if (isHigherOrderType(aliasType->targetType)) {
+            free(targetTypeName);
+        }
     }
     else {
         memcpy(aliasName, "dynamic", 7);
@@ -477,7 +480,10 @@ static char* createAliasTypeName(AliasTypeInfo* aliasType, bool isFullName) {
                 size_t paramTypeLength = strlen(paramTypeName);
                 memcpy(aliasName + length, paramTypeName, paramTypeLength);
                 length += paramTypeLength;
-                if (isHigherOrderType(paramType)) free(paramTypeName);
+
+                if (isHigherOrderType(paramType)) {
+                    free(paramTypeName);
+                }
             }
             else {
                 memcpy(aliasName + length, "dynamic", 7);
@@ -507,7 +513,10 @@ static char* createUnionTypeName(UnionTypeInfo* unionType, bool isFullName) {
         size_t memberTypeLength = strlen(memberTypeName);
         memcpy(unionName + length, memberTypeName, memberTypeLength);
         length += memberTypeLength;
-        if (isHigherOrderType(memberType)) free(memberTypeName);
+
+        if (isHigherOrderType(memberType)) {
+            free(memberTypeName);
+        }
     }
 
     unionName[length] = '\0';
