@@ -1052,6 +1052,9 @@ static void behavior(Resolver* resolver, BehaviorType type, Ast* ast) {
         else if (superclass->attribute.isClass) {
             semanticError(resolver, "A class cannot inherit from a metaclass type.");
         }
+        else if (superclass->attribute.isUnion) {
+            semanticError(resolver, "A class cannot inherit from a union type.");
+        }
 
         if (!classResolver.isAnonymous) bindSuperclassType(resolver, resolver->currentClass->name, superclass);
         else {

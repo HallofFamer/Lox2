@@ -865,7 +865,9 @@ void freeTypeTable(TypeTable* typetab, bool freeTypes) {
     if (freeTypes) {
         for (int i = 0; i < typetab->capacity; i++) {
             TypeEntry* entry = &typetab->entries[i];
-            if (entry != NULL) freeTypeInfo(entry->value);
+            if (entry != NULL) {
+                freeTypeInfo(entry->value);
+            }
         }
     }
 
