@@ -1846,16 +1846,8 @@ static bool checkGenericReturnType(Parser* parser, bool* hasReturnType) {
 static bool checkUnionReturnType(Parser* parser, bool* hasReturnType) {
     int index = parser->index;
     Token current = parser->current;
-    bool hadError = parser->hadError;
-    bool panicMode = parser->panicMode;
 
-    Ast* returnType = type_(parser, false, false, true);
-    bool isUnion = returnType != NULL && !returnType->attribute.isFunction && !returnType->attribute.isGeneric && astNumChild(returnType) >= 2;
-    bool isFunctionDeclaration = isUnion && match(parser, TOKEN_KIND_IDENTIFIER);
-
-    if (returnType != NULL) freeAst(returnType, true);
-    parser->hadError = hadError;
-    parser->panicMode = panicMode;
+    bool isFunctionDeclaration = matchUnionType(parser, true) && match(parser, TOKEN_KIND_IDENTIFIER);
     resetIndex(parser, index, current, isFunctionDeclaration);
 
     if (isFunctionDeclaration) *hasReturnType = true;
