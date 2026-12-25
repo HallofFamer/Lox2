@@ -588,8 +588,7 @@ static uint32_t mixHashTypeName(uint32_t hash, const char* typeName, int length)
 static uint32_t hashCallableTypeInfo(TypeInfo* type, uint32_t initialHash) {
 	CallableTypeInfo* callableType = AS_CALLABLE_TYPE(type);
 	uint32_t hash = initialHash;
-	if (callableType->returnType != NULL) hash = mixHashTypeInfo(callableType->returnType, hash);
-	else hash = mixHashTypeName(hash, "dynamic", 7);
+    hash = (callableType->returnType != NULL) ? mixHashTypeInfo(callableType->returnType, hash) : mixHashTypeName(hash, "dynamic", 7);
 	hash = mixHashTypeName(hash, " fun", 4);
     
     if (callableType->attribute.isGeneric) {

@@ -780,14 +780,13 @@ static GenericTypeInfo* findGenericTypeFromAst(Resolver* resolver, Ast* ast) {
 static UnionTypeInfo* findUnionTypeFromAst(Resolver* resolver, Ast* ast) {
     char* unionName = bufferNewCString(UINT16_MAX);
     size_t length = 0;
-    Ast* memberTypes = astGetChild(ast, 0);
 
-    for (int i = 0; i < memberTypes->children->count; i++) {
+    for (int i = 0; i < astNumChild(ast); i++) {
         if (i > 0) {
             unionName[length++] = '|';
         }
 
-        Ast* typeParam = memberTypes->children->elements[i];
+        Ast* typeParam = astGetChild(ast, i);
         char* typeParamName = typeParam->type != NULL ? createTypeName(typeParam->type, true) : "dynamic";
         size_t typeParamLength = strlen(typeParamName);
         memcpy(unionName + length, typeParamName, typeParamLength);
@@ -881,7 +880,6 @@ static AliasTypeInfo* insertGenericAliasType(Resolver* resolver, Ast* ast) {
 }
 
 static UnionTypeInfo* insertUnionType(Resolver* resolver, Ast* ast) {
-    Ast* memberTypes = astGetChild(ast, 0);
     UnionTypeInfo* existingUnionType = findUnionTypeFromAst(resolver, ast);
     if (existingUnionType != NULL) {
         ast->type = (TypeInfo*)existingUnionType;
@@ -890,10 +888,9 @@ static UnionTypeInfo* insertUnionType(Resolver* resolver, Ast* ast) {
     }
 
     UnionTypeInfo* unionType = newUnionTypeInfo(resolver->vm->typetab->count + 1, emptyString(resolver->vm), emptyString(resolver->vm));
-    for (int i = 0; i < memberTypes->children->count; i++) {
-        Ast* typeParam = memberTypes->children->elements[i];
-        TypeInfo* type = getTypeForSymbol(resolver, typeParam->token, false, false);
-        TypeInfoArrayAdd(unionType->memberTypes, type);
+    for (int i = 0; i < astNumChild(ast); i++) {
+        Ast* typeParam = astGetChild(ast, i);
+        TypeInfoArrayAdd(unionType->memberTypes, typeParam->type);
     }
     
     reduceUnionMemberTypes(unionType);
@@ -1348,7 +1345,9 @@ static void resolveType(Resolver* resolver, Ast* ast) {
         }
     }
     else if (ast->attribute.isUnion) {
-        resolveChild(resolver, ast, 0);
+        for (int i = 0; i < astNumChild(ast); i++) {
+            resolveChild(resolver, ast, i);
+        }
         insertUnionType(resolver, ast);
     }
     else {
