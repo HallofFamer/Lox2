@@ -450,6 +450,7 @@ static bool matchMetaclassType(Parser* parser) {
 }
 
 static bool matchNonCallableType(Parser* parser, bool allowVoid);
+static Ast* nonCallableType(Parser* parser, bool allowVoid);
 
 static bool matchCallableType(Parser* parser) {
     int index = parser->index;
@@ -477,6 +478,13 @@ static bool matchCallableType(Parser* parser) {
     // If it does match, then this is a valid callable type annotation and the parser is left after the type.
     if (!match(parser, TOKEN_KIND_RIGHT_PAREN)) return resetIndex(parser, index, current, false);
     return true;
+}
+
+static bool checkCallableType(Parser* parser) {
+    int index = parser->index;
+    Token current = parser->current;
+    bool isCallable = matchCallableType(parser);
+    return resetIndex(parser, index, current, isCallable);
 }
 
 static bool matchGenericType(Parser* parser) {
@@ -538,11 +546,7 @@ static Ast* behaviorType(Parser* parser) {
 }
 
 static Ast* callableType(Parser* parser) {
-    advance(parser);
-    Ast* returnType = emptyAst(AST_EXPR_TYPE, previousToken(parser));
-    if (returnType->token.kind == TOKEN_KIND_VOID) {
-        returnType->attribute.isVoid = true;
-    }
+    Ast* returnType = nonCallableType(parser, true);
 
     consume(parser, TOKEN_KIND_FUN, "Expect 'fun' keyword after return type declaration.");
     Token token = previousToken(parser);
@@ -612,31 +616,32 @@ static Ast* dynamicType(Parser* parser) {
     return type;
 }
 
-static Ast* innerMemberType(Parser* parser, bool allowVoid) {
-    Ast* innerType = NULL;
-    if (checkAnnotatedReturnType(parser) && checkNext(parser, TOKEN_KIND_FUN)) {
-        innerType = callableType(parser);
-        innerType->attribute.isFunction = true;
+static Ast* nonCallableType(Parser* parser, bool allowVoid) {
+    if (check(parser, TOKEN_KIND_IDENTIFIER) && checkNext(parser, TOKEN_KIND_LESS)) {
+        Ast* type = genericType(parser);
+        type->attribute.isGeneric = true;
+        return type;
     }
-    else if (check(parser, TOKEN_KIND_IDENTIFIER) && checkNext(parser, TOKEN_KIND_LESS)) {
-        innerType = genericType(parser);
-        innerType->attribute.isGeneric = true;
+    if (check(parser, TOKEN_KIND_IDENTIFIER) && checkNext(parser, TOKEN_KIND_CLASS)) {
+        Ast* type = metaclassType(parser);
+        type->attribute.isClass = true;
+        return type;
     }
-    else if (check(parser, TOKEN_KIND_IDENTIFIER) && checkNext(parser, TOKEN_KIND_CLASS)) {
-        innerType = metaclassType(parser);
-        innerType->attribute.isClass = true;
-    }
-    else if (check(parser, TOKEN_KIND_VOID)) {
+    if (check(parser, TOKEN_KIND_VOID)) {
         if (!allowVoid) parseErrorAtCurrent(parser, "Void type is not allowed here.");
-        innerType = voidType(parser);
-        innerType->attribute.isVoid = true;
+        return voidType(parser);
     }
-    else if (check(parser, TOKEN_KIND_DYNAMIC)) {
-        innerType = dynamicType(parser);
-        innerType->attribute.isDynamic = true;
+    if (check(parser, TOKEN_KIND_DYNAMIC)) return dynamicType(parser);
+    return behaviorType(parser);
+}
+
+static Ast* innerMemberType(Parser* parser, bool allowVoid) {
+    if (checkCallableType(parser)) {
+        Ast* type = callableType(parser);
+        type->attribute.isFunction = true;
+        return type;
     }
-    else innerType = behaviorType(parser);
-    return innerType;
+    return nonCallableType(parser, allowVoid);
 }
 
 static Ast* unionType(Parser* parser, bool allowVoid, Ast* firstMember) {
@@ -662,14 +667,14 @@ static Ast* innerType(Parser* parser, bool allowVoid) {
 
 static Ast* type_(Parser* parser, bool allowEmpty, bool checkParam, bool allowVoid) {
     Ast* type = NULL;
-    if (check(parser, TOKEN_KIND_IDENTIFIER) && checkNext(parser, TOKEN_KIND_LESS)) {
+    if (checkCallableType(parser)) {
+        type = callableType(parser);
+    }
+    else if (check(parser, TOKEN_KIND_IDENTIFIER) && checkNext(parser, TOKEN_KIND_LESS)) {
         type = genericType(parser);
     }
     else if (check(parser, TOKEN_KIND_IDENTIFIER) && checkNext(parser, TOKEN_KIND_CLASS)) {
         type = metaclassType(parser);
-    }
-    else if (checkAnnotatedReturnType(parser) && checkNext(parser, TOKEN_KIND_FUN)) {
-        type = callableType(parser);
     }
     else if ((checkParam && (checkBoth(parser, TOKEN_KIND_IDENTIFIER) || (check(parser, TOKEN_KIND_IDENTIFIER) && checkNext(parser, TOKEN_KIND_PIPE)))) || (!checkParam && check(parser, TOKEN_KIND_IDENTIFIER))) {
         type = behaviorType(parser);
