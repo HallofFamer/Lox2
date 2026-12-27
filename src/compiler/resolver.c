@@ -783,7 +783,8 @@ static UnionTypeInfo* findUnionTypeFromAst(Resolver* resolver, Ast* ast) {
 
     for (int i = 0; i < astNumChild(ast); i++) {
         if (i > 0) {
-            unionName[length++] = '|';
+            memcpy(unionName + length, " | ", 3);
+            length += 3;
         }
 
         Ast* typeParam = astGetChild(ast, i);
