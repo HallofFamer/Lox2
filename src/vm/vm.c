@@ -290,7 +290,10 @@ bool callClosure(VM* vm, ObjClosure* closure, int argCount) {
         argCount = 1;
     }
 
-    if (closure->function->isAsync) return callClosureAsync(vm, closure, argCount);
+    if (closure->function->isAsync) {
+        return callClosureAsync(vm, closure, argCount);
+    }
+    
     if (closure->function->isGenerator) createGeneratorFrame(vm, closure, argCount);
     else createCallFrame(vm, closure, argCount);
     return true;

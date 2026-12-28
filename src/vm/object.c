@@ -202,6 +202,7 @@ ObjInstance* newInstance(VM* vm, ObjClass* klass) {
     for (int i = 0; i < klass->defaultInstanceFields.count; i++) {
         valueArrayWrite(vm, &instance->fields, klass->defaultInstanceFields.values[i]);
     }
+
     pop(vm);
     return instance;
 }

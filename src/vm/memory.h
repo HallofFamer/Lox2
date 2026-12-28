@@ -45,8 +45,7 @@ struct GC {
     ((capacity) < 8 ? 8 : (capacity) * 2)
 
 #define GROW_ARRAY(type, pointer, oldCount, newCount, generation) \
-    (type*)reallocate(vm, pointer, sizeof(type) * (oldCount), \
-        sizeof(type) * (newCount), generation)
+    (type*)reallocate(vm, pointer, sizeof(type) * (oldCount), sizeof(type) * (newCount), generation)
 
 #define FREE_ARRAY(type, pointer, oldCount, generation) \
     reallocate(vm, pointer, sizeof(type) * (oldCount), 0, generation)

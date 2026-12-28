@@ -121,8 +121,8 @@ bool isObjInstanceOf(VM* vm, Value value, ObjClass* klass) {
 bool isClassExtendingSuperclass(ObjClass* klass, ObjClass* superclass) {
     if (klass == superclass) return true;
     if (klass->behaviorType == BEHAVIOR_TRAIT) return false;
-
     ObjClass* currentClass = klass->superclass;
+
     while (currentClass != NULL) {
         if (currentClass == superclass) return true;
         currentClass = currentClass->superclass;

@@ -33,16 +33,16 @@ void* reallocate(VM* vm, void* pointer, size_t oldSize, size_t newSize, GCGenera
     return result;
 }
 
-static void initGCRememberedSet(GCRemSet* rememberedSet, GCGenerationType generation) {
-    rememberedSet->capacity = 0;
-    rememberedSet->count = 0;
-    rememberedSet->generation = generation;
-    rememberedSet->entries = NULL;
+static void initGCRemSet(GCRemSet* remSet, GCGenerationType generation) {
+    remSet->capacity = 0;
+    remSet->count = 0;
+    remSet->generation = generation;
+    remSet->entries = NULL;
 }
 
 static void freeGCRememeberedSet(VM* vm, GCRemSet* remSet) {
     FREE_ARRAY(GCRemEntry, remSet->entries, remSet->capacity, remSet->generation);
-    initGCRememberedSet(remSet, remSet->generation);
+    initGCRemSet(remSet, remSet->generation);
 }
 
 static void initGCGenerations(GC* gc, size_t heapSizes[]) {
@@ -53,7 +53,7 @@ static void initGCGenerations(GC* gc, size_t heapSizes[]) {
             gc->generations[i]->heapSize = heapSizes[i]; 
             gc->generations[i]->objects = NULL;
             gc->generations[i]->type = i;
-            initGCRememberedSet(&gc->generations[i]->remSet, i);
+            initGCRemSet(&gc->generations[i]->remSet, i);
         }
         else {
             fprintf(stderr, "Not enough memory to allocate heaps for garbage collector.");
