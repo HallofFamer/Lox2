@@ -166,6 +166,7 @@ static void defineNetTypes(VM* vm) {
     defineNativeClass(vm, "URL");
     defineNativeClass(vm, "Domain");
     defineNativeClass(vm, "IPAddress");
+
     defineNativeClass(vm, "SocketAddress");
     defineNativeClass(vm, "Socket");
     defineNativeClass(vm, "SocketClient");

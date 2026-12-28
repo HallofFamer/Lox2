@@ -1140,6 +1140,7 @@ LOX_METHOD(Dictionary, collect) {
     ASSERT_ARG_COUNT("Dictionary::collect(closure)", 1);
     ASSERT_ARG_TCALLABLE("Dictionary::collect(closure)", 0);
     ObjDictionary* self = AS_DICTIONARY(receiver);
+
     Value closure = args[0];
     Value iteratorMethod = getObjMethod(vm, receiver, "iterator");
     Value iterator = callReentrantMethod(vm, receiver, iteratorMethod);

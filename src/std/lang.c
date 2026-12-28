@@ -1387,6 +1387,14 @@ LOX_METHOD(Number, sin) {
     RETURN_NUMBER(sin(AS_NUMBER_INSTANCE(receiver)));
 }
 
+LOX_METHOD(Number, sign) {
+    ASSERT_ARG_COUNT("Number::sign()", 0);
+    double self = AS_NUMBER_INSTANCE(receiver);
+    if (self > 0) RETURN_INT(1);
+    else if (self < 0) RETURN_INT(-1);
+    else RETURN_INT(0);
+}
+
 LOX_METHOD(Number, sqrt) {
     ASSERT_ARG_COUNT("Number::sqrt()", 0);
     double self = AS_NUMBER_INSTANCE(receiver);
@@ -2458,6 +2466,7 @@ void registerLangPackage(VM* vm) {
     DEF_METHOD(vm->numberClass, Number, pow, 1, NATIVE_TYPE(Number), NATIVE_TYPE(Number));
     DEF_METHOD(vm->numberClass, Number, round, 0, NATIVE_TYPE(Number));
     DEF_METHOD(vm->numberClass, Number, sin, 0, NATIVE_TYPE(Number));
+    DEF_METHOD(vm->numberClass, Number, sign, 0, NATIVE_TYPE(Int));
     DEF_METHOD(vm->numberClass, Number, sqrt, 0, NATIVE_TYPE(Number));
     DEF_METHOD(vm->numberClass, Number, step, 3, NATIVE_TYPE(void), NATIVE_TYPE(Number), NATIVE_TYPE(Number), NATIVE_TYPE_CALLABLE(NATIVE_TYPE(void), 1, NATIVE_TYPE(Number)));
     DEF_METHOD(vm->numberClass, Number, tan, 0, NATIVE_TYPE(Number));

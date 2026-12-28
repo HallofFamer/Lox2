@@ -539,11 +539,14 @@ LOX_METHOD(FileReadStream, readToEndAsync) {
     ASSERT_ARG_COUNT_ASYNC("FileReadStream::readToEndAsync()", 0);
     ObjFile* file = getFileField(vm, AS_INSTANCE(receiver), "file");
     if (!file->isOpen) RETURN_PROMISE_EX(clox.std.io.IOException, "Cannot read to the end of file because file is already closed.");
+    
     loadFileStat(vm, file);
     loadFileRead(vm, file);
-
     ObjPromise* promise = fileReadStringAsync(vm, file, file->fsStat->statbuf.st_size, fileOnReadString);
-    if (promise == NULL) RETURN_PROMISE_EX(clox.std.io.IOException, "Failed to read to the end of file from IO stream.");
+
+    if (promise == NULL) {
+        RETURN_PROMISE_EX(clox.std.io.IOException, "Failed to read to the end of file from IO stream.");
+    }
     RETURN_OBJ(promise);
 }
 

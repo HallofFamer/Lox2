@@ -89,15 +89,15 @@ LOX_METHOD(Date, toDateTime) {
     ObjInstance* self = AS_INSTANCE(receiver);
     ObjClass* dateTimeClass = getNativeClass(vm, "clox.std.util.DateTime");
     ObjInstance* dateTime = newInstance(vm, dateTimeClass);
+    
     push(vm, OBJ_VAL(dateTime));
-
     copyObjField(vm, self, dateTime, "year");
     copyObjField(vm, self, dateTime, "month");
     copyObjField(vm, self, dateTime, "day");
+    
     setObjField(vm, dateTime, "hour", INT_VAL(0));
     setObjField(vm, dateTime, "minute", INT_VAL(0));
-    setObjField(vm, dateTime, "second", INT_VAL(0)); 
-    
+    setObjField(vm, dateTime, "second", INT_VAL(0));     
     pop(vm);
     RETURN_OBJ(dateTime);
 }
@@ -230,11 +230,12 @@ LOX_METHOD(DateTime, toDate) {
     ASSERT_ARG_COUNT("DateTime::toDate()", 0);
     ObjInstance* self = AS_INSTANCE(receiver);
     ObjInstance* date = newInstance(vm, getNativeClass(vm, "clox.std.util.Date"));
-    push(vm, OBJ_VAL(date));
     
+    push(vm, OBJ_VAL(date)); 
     copyObjField(vm, self, date, "year");
     copyObjField(vm, self, date, "month");
     copyObjField(vm, self, date, "day");
+
     pop(vm);
     RETURN_OBJ(date);
 }
