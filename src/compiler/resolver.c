@@ -1050,16 +1050,18 @@ static void behavior(Resolver* resolver, BehaviorType type, Ast* ast) {
         else if (superclass->attribute.isClass) {
             semanticError(resolver, "A class cannot inherit from a metaclass type.");
         }
-        else if (superclass->attribute.isUnion) {
-            semanticError(resolver, "A class cannot inherit from a union type.");
-        }
+		else if (superclass->attribute.isUnion) {
+			semanticError(resolver, "A class cannot inherit from a union type.");
+		}
 
-        if (!classResolver.isAnonymous) bindSuperclassType(resolver, resolver->currentClass->name, superclass);
-        else {
-            ObjString* superclassName = createStringFromToken(resolver->vm, superclass->token);
-			SymbolItem* item = symbolTableLookup(resolver->currentSymtab, superclassName);
-            ast->type = item->type;
-        }
+		if (!superclass->attribute.isUnion) {
+			if (!classResolver.isAnonymous) bindSuperclassType(resolver, resolver->currentClass->name, superclass);
+			else {
+				ObjString* superclassName = createStringFromToken(resolver->vm, superclass->token);
+				SymbolItem* item = symbolTableLookup(resolver->currentSymtab, superclassName);
+				ast->type = item->type;
+			}
+		}
     }
     else ast->type = getNativeType(resolver->vm, "Trait class");
 

@@ -1135,25 +1135,14 @@ static Ast* fields(Parser* parser, Token* name) {
     Ast* fieldList = emptyAst(AST_LIST_FIELD, *name);
 
     while (isFieldDeclaration(parser)) {
-        bool hasFieldType = true, hasInitializer = false;
+        bool hasInitializer = false;
         bool isClass = match(parser, TOKEN_KIND_CLASS);
         bool isMutable = (currentTokenKind(parser) == TOKEN_KIND_VAR);
         advance(parser);
 
-        Ast* fieldType = NULL;
-        if (checkBoth(parser, TOKEN_KIND_IDENTIFIER) && !checkNextN(parser, 2, TOKEN_KIND_LEFT_PAREN)) {
-            fieldType = behaviorType(parser);
-        }
-        else if (checkAnnotatedReturnType(parser) && checkNext(parser, TOKEN_KIND_FUN)) {
-            fieldType = callableType(parser);
-        }
-        else if (check(parser, TOKEN_KIND_IDENTIFIER) && checkNext(parser, TOKEN_KIND_CLASS)) {
-            fieldType = metaclassType(parser);
-        }
-        else if (check(parser, TOKEN_KIND_IDENTIFIER) && checkNext(parser, TOKEN_KIND_LESS)) {
-            fieldType = genericType(parser);
-        }
-		else hasFieldType = false;
+        int typeStartIndex = parser->index;
+        Ast* fieldType = type_(parser, true, true, true);
+        bool hasFieldType = parser->index != typeStartIndex;
 
         Token fieldName = identifierToken(parser, "Expect field name.");
         Ast* initializer = NULL;

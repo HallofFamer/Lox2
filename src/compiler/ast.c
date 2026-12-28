@@ -795,7 +795,8 @@ static void astOutputDeclNamespace(Ast* ast, int indentLevel) {
     Ast* identifiers = astGetChild(ast, 0);
     Ast* identifier = astGetChild(identifiers, 0);
     char* name = tokenToCString(identifier->token);
-    printf("namespaceDecl %s", name);    free(name);
+    printf("namespaceDecl %s", name);    
+    free(name);
 
     for (int i = 1; i < identifiers->children->count; i++) {
         identifier = astGetChild(identifiers, i);
