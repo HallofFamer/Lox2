@@ -22,4 +22,5 @@ class Calculator {
 val calc = Calculator()
 println(calc.sumInt(1, 2))
 println(Calculator.sumNumber(1.5, 2.5))
+println(calc.SumAny("Hello", "World"))
 calc.printSum(2, 4)

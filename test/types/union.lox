@@ -33,3 +33,6 @@ printSum("Hello", "World")
 
 val calc = UnionCalculator(10, 20)
 println(calc.sum())
+
+val calc2 = UnionCalculator("Hello", "World")
+calc2.printSum()

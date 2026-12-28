@@ -1,6 +1,7 @@
 namespace test.features
 
 class Listener { 
+
     listen(port){
         println("Listening to port: ${port}") 
     }  
@@ -11,12 +12,14 @@ class Listener {
 }
 
 val listenerTrait = trait { 
+
     isValidPort(port){ 
         return (port >= 0 and port <= 65536)
     }
 }
 
 val listenerClass = class extends Listener with listenerTrait { 
+
     listen(port){
         if(this.isValidPort(port)){ 
             super.listen(port)
