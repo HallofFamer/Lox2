@@ -387,6 +387,10 @@ static void bindTraitTypes(Resolver* resolver, Token currentClass, Ast* ast) {
         else if (trait->attribute.isClass) {
             semanticError(resolver, "A trait cannot be metaclass type.");
         }
+        else if (trait->attribute.isUnion) {
+            semanticError(resolver, "A trait cannot be a union type.");
+            continue;
+        }
         bindTraitType(resolver, currentClass, trait->token);
     }
 }
