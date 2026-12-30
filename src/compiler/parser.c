@@ -1173,9 +1173,18 @@ static Ast* methods(Parser* parser, Token* name) {
         Ast* returnType = NULL;
         if (match(parser, TOKEN_KIND_ASYNC)) isAsync = true;
         if (match(parser, TOKEN_KIND_CLASS)) isClass = true;
-        if (match(parser, TOKEN_KIND_VOID)) isVoid = true;
 
-        if (checkBoth(parser, TOKEN_KIND_IDENTIFIER) || (
+        int typeStartIndex = parser->index;
+        Token typeStartToken = parser->current;
+        bool hasUnionReturnType = matchUnionType(parser, true) && check(parser, TOKEN_KIND_IDENTIFIER);
+        resetIndex(parser, typeStartIndex, typeStartToken, hasUnionReturnType);
+
+        if (!hasUnionReturnType && match(parser, TOKEN_KIND_VOID)) isVoid = true;
+
+        if (hasUnionReturnType) {
+            returnType = type_(parser, false, false, true);
+        }
+        else if (checkBoth(parser, TOKEN_KIND_IDENTIFIER) || (
             check(parser, TOKEN_KIND_IDENTIFIER) && 
             tokenIsOperator(nextToken(parser)) && 
             (checkNextN(parser, 2, TOKEN_KIND_LEFT_PAREN) || checkNextN(parser, 3, TOKEN_KIND_LEFT_PAREN)))

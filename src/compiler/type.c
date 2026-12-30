@@ -645,13 +645,13 @@ static uint32_t hashAliasTypeInfo(TypeInfo* type, uint32_t initialHash) {
 }
 
 static uint32_t hashUnionTypeInfo(TypeInfo* type, uint32_t initialHash) {
-    GenericTypeInfo* genericType = AS_GENERIC_TYPE(type);
+    UnionTypeInfo* unionType = AS_UNION_TYPE(type);
     uint32_t hash = initialHash;
 
-    for (int i = 0; i < genericType->actualTypeParams->count; i++) {
+    for (int i = 0; i < unionType->memberTypes->count; i++) {
         if (i > 0) hash = mixHashTypeName(hash, " | ", 3);
-        TypeInfo* actualTypeParam = genericType->actualTypeParams->elements[i];
-        if (actualTypeParam != NULL) hash = mixHashTypeInfo(actualTypeParam, hash);
+        TypeInfo* memberType = unionType->memberTypes->elements[i];
+        if (memberType != NULL) hash = mixHashTypeInfo(memberType, hash);
         else hash = mixHashTypeName(hash, "dynamic", 7);
     }
     return hash;
