@@ -665,9 +665,7 @@ uint32_t hashTypeInfo(TypeInfo* type) {
     if (IS_BEHAVIOR_TYPE(type) || IS_PLACEHOLDER_TYPE(type) || IS_ALIAS_TYPE(type) || IS_VOID_TYPE(type)) {
         return type->fullName->hash;
     }
-	
-    uint32_t initialHash = 2166136261u;
-	return mixHashTypeInfo(type, initialHash);
+	return mixHashTypeInfo(type, 2166136261u);
 }
 
 uint32_t mixHashTypeInfo(TypeInfo* type, uint32_t initialHash) {

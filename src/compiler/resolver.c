@@ -885,6 +885,17 @@ static AliasTypeInfo* insertGenericAliasType(Resolver* resolver, Ast* ast) {
 }
 
 static UnionTypeInfo* insertUnionType(Resolver* resolver, Ast* ast) {
+    for (int i = 0; i < astNumChild(ast); i++) {
+        Ast* memberType = astGetChild(ast, i);
+        if (memberType->type == NULL && !memberType->attribute.isDynamic) {
+            if (resolver->vm->config.flagUndefinedType != 2) {
+                ObjString* memberName = createStringFromToken(resolver->vm, memberType->token);
+                semanticError(resolver, "Cannot form union with unresolved type '%s'.", memberName->chars);
+            }
+            return NULL;
+        }
+    }
+
     UnionTypeInfo* existingUnionType = findUnionTypeFromAst(resolver, ast);
     if (existingUnionType != NULL) {
         ast->type = (TypeInfo*)existingUnionType;
