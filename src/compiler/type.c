@@ -840,7 +840,9 @@ void reduceUnionMemberTypes(UnionTypeInfo* type) {
 
     int writeIndex = 0;
     for (int readIndex = 0; readIndex < memberTypes->count; readIndex++) {
-        if (!redundant[readIndex]) memberTypes->elements[writeIndex++] = memberTypes->elements[readIndex];
+        if (!redundant[readIndex]) {
+            memberTypes->elements[writeIndex++] = memberTypes->elements[readIndex];
+        }
     }
 
     memberTypes->count = writeIndex;
