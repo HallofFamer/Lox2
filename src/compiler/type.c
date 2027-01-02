@@ -614,8 +614,7 @@ static uint32_t hashCallableTypeInfo(TypeInfo* type, uint32_t initialHash) {
     for (int i = 0; i < callableType->paramTypes->count; i++) {
 		if (i > 0) hash = mixHashTypeName(hash, ", ", 2);
 		TypeInfo* paramType = callableType->paramTypes->elements[i];
-		if (paramType != NULL) hash = mixHashTypeInfo(paramType, hash);
-		else hash = mixHashTypeName(hash, "dynamic", 7);
+        hash = (paramType != NULL) ? mixHashTypeInfo(paramType, hash) : mixHashTypeName(hash, "dynamic", 7);
 	}
 
 	hash = mixHashTypeName(hash, ")", 1);
@@ -1273,6 +1272,22 @@ static bool isGenericEqualType(GenericTypeInfo* type, GenericTypeInfo* type2) {
     return true;
 }
 
+static bool isUnionEqualType(UnionTypeInfo* type, UnionTypeInfo* type2) {
+    if (type->memberTypes->count != type2->memberTypes->count) return false;
+
+    for (int i = 0; i < type->memberTypes->count; i++) {
+        bool hasMatchingMember = false;
+        for (int j = 0; j < type2->memberTypes->count; j++) {
+            if (isEqualType(type->memberTypes->elements[i], type2->memberTypes->elements[j])) {
+                hasMatchingMember = true;
+                break;
+            }
+        }
+        if (!hasMatchingMember) return false;
+    }
+    return true;
+}
+
 bool isEqualType(TypeInfo* type, TypeInfo* type2) {
     if (type == NULL || type2 == NULL) return true;
 	if (IS_VOID_TYPE(type) && IS_VOID_TYPE(type2)) return true;
@@ -1294,7 +1309,11 @@ bool isEqualType(TypeInfo* type, TypeInfo* type2) {
 		return isEqualType(getInnerBaseType(type), type2);
 	}
 
-    if (IS_CALLABLE_TYPE(type) && IS_CALLABLE_TYPE(type2)) {
+	if (IS_UNION_TYPE(type) && IS_UNION_TYPE(type2)) {
+		return isUnionEqualType(AS_UNION_TYPE(type), AS_UNION_TYPE(type2));
+	}
+
+	if (IS_CALLABLE_TYPE(type) && IS_CALLABLE_TYPE(type2)) {
 		return isCallableEqualType(AS_CALLABLE_TYPE(type), AS_CALLABLE_TYPE(type2));
     }
 	

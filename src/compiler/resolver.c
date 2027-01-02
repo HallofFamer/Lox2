@@ -885,15 +885,24 @@ static AliasTypeInfo* insertGenericAliasType(Resolver* resolver, Ast* ast) {
 }
 
 static UnionTypeInfo* insertUnionType(Resolver* resolver, Ast* ast) {
+    bool hasDynamicMember = false;
     for (int i = 0; i < astNumChild(ast); i++) {
         Ast* memberType = astGetChild(ast, i);
-        if (memberType->type == NULL && !memberType->attribute.isDynamic) {
+        if (memberType->attribute.isDynamic) {
+            hasDynamicMember = true;
+        }
+        else if (memberType->type == NULL) {
             if (resolver->vm->config.flagUndefinedType != 2) {
                 ObjString* memberName = createStringFromToken(resolver->vm, memberType->token);
                 semanticError(resolver, "Cannot form union with unresolved type '%s'.", memberName->chars);
             }
             return NULL;
         }
+    }
+
+    if (hasDynamicMember) {
+        ast->type = NULL;
+        return NULL;
     }
 
     UnionTypeInfo* existingUnionType = findUnionTypeFromAst(resolver, ast);
